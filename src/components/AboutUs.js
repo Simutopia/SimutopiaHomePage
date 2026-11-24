@@ -1,4 +1,5 @@
 import { Box, Container, Typography } from "@mui/material";
+import ContentPageShell from "./ContentPageShell";
 import VDiagram from "./VDiagram";
 import CoreValuesSection from "./CoreValuesSection";
 import { AtmosphereGrid, getLightAtmosphereSx } from "../theme/atmosphere";
@@ -7,7 +8,6 @@ import {
   colors,
   eyebrowSx,
   fonts,
-  pageTitleSx,
   profileNameSx,
   sectionIntroMb,
   sectionIntroSx,
@@ -17,9 +17,8 @@ import {
   valueTitleSx,
 } from "../theme/tokens";
 
-const vAtmosphere = "mist";
+const vAtmosphere = "mistFlip";
 const leadershipAtmosphere = "quiet";
-const introAtmosphere = "quiet";
 
 const yearsSince = (year) => new Date().getFullYear() - year;
 
@@ -376,41 +375,24 @@ const AboutDetail = () => (
 );
 
 const AboutUs = () => (
-  <Box component="section" id="aboutUsTarget">
-    <Box
-      sx={{
-        ...getLightAtmosphereSx(introAtmosphere),
-        py: sectionPy,
-      }}
+  <Box id="aboutUsTarget">
+    <ContentPageShell
+      title="Who We Are"
+      intro="We are a software and engineering consulting company."
     >
-      <AtmosphereGrid variant={introAtmosphere} />
-      <Container maxWidth="lg" sx={{ position: "relative" }}>
-        <Typography variant="h2" component="h2" sx={pageTitleSx}>
-          Who We Are
-        </Typography>
-        <Typography
-          sx={{
-            ...sectionIntroSx,
-            mb: sectionIntroMb,
-            color: colors.body,
-          }}
-        >
-          We are a software and engineering consulting company.
-        </Typography>
-        <Box sx={{ mb: sectionIntroMb }}>
-          <MissionGoal />
-        </Box>
-        <Typography
-          sx={{
-            ...sectionIntroSx,
-            maxWidth: 720,
-            color: colors.body,
-          }}
-        >
-          <StriveStatement />
-        </Typography>
-      </Container>
-    </Box>
+      <Box sx={{ mb: sectionIntroMb }}>
+        <MissionGoal />
+      </Box>
+      <Typography
+        sx={{
+          ...sectionIntroSx,
+          maxWidth: 720,
+          color: colors.body,
+        }}
+      >
+        <StriveStatement />
+      </Typography>
+    </ContentPageShell>
     <AboutDetail />
   </Box>
 );

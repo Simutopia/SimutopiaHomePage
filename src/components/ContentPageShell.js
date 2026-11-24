@@ -11,11 +11,20 @@ import {
 const atmosphere = "mist";
 
 /**
- * Shared shell for public content pages (Products, Services, Case Studies, …).
+ * Shared shell for public content pages (Products, Services, Case Studies, About, Contact, …).
  */
-const ContentPageShell = ({ title, intro, introMaxWidth, beforeTitle, children }) => (
+const ContentPageShell = ({
+  title,
+  intro,
+  introMaxWidth,
+  beforeTitle,
+  maxWidth = "lg",
+  id,
+  children,
+}) => (
   <Box
     component="section"
+    id={id}
     sx={{
       ...getLightAtmosphereSx(atmosphere),
       py: sectionPy,
@@ -23,7 +32,7 @@ const ContentPageShell = ({ title, intro, introMaxWidth, beforeTitle, children }
     }}
   >
     <AtmosphereGrid variant={atmosphere} />
-    <Container maxWidth="lg" sx={{ position: "relative" }}>
+    <Container maxWidth={maxWidth} sx={{ position: "relative" }}>
       {beforeTitle ? (
         <Box sx={{ mb: { xs: 1.5, md: 2 } }}>{beforeTitle}</Box>
       ) : null}

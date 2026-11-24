@@ -13,20 +13,19 @@ import {
 
 /** Listing titles for studies not yet fully authored */
 const upcomingTitles = [
-  "Realistic Soil Loads Modeling using DEM",
-  "Wheel Loader",
   "Autonomous mining machine",
   "Forklift Stability Analysis",
+  "Battery System Modeling",
+  "Quadruped Motion Control",
   <><H2Formula /> Fuel Cell Power System</>,
   <><H2Formula /> Refueling</>,
-  "Animatronic System Dynamics",
   "Traffic Flow Simulation",
 ];
 
 const CaseStudiesPage = () => (
   <ContentPageShell
     title="Case Studies"
-    intro="Brief highlights from projects we’ve delivered across modeling, simulation, and analysis."
+    intro="Selected case studies highlighting our modeling, simulation, and analysis capabilities."
   >
     <Box
       component="ol"
@@ -34,41 +33,84 @@ const CaseStudiesPage = () => (
         listStyle: "none",
         m: 0,
         p: 0,
-        display: "flex",
-        flexDirection: "column",
+        display: "grid",
+        gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" },
         gap: contentStackGap,
-        maxWidth: 720,
+        maxWidth: 960,
         mx: "auto",
+        // Dim siblings only while a completed study is hovered.
+        "&:has(.case-study-item:hover) .case-study-item": {
+          opacity: 0.45,
+        },
+        "&:has(.case-study-item:hover) .case-study-item:hover": {
+          opacity: 1,
+        },
       }}
     >
       {caseStudies.map((study, index) => (
         <Box
           key={study.slug}
+          className="case-study-item"
           component="li"
           sx={{
             pl: 2,
             borderLeft: `3px solid ${logoAccentCycle[index % logoAccentCycle.length]}`,
+            minWidth: 0,
+            transition: "opacity 200ms ease",
           }}
         >
-          <Typography
+          <Box
             component={RouterLink}
             to={`/case-studies/${study.slug}`}
             sx={{
-              ...contentItemTitleSx,
-              mb: 0.35,
-              display: "inline-block",
+              display: "block",
               textDecoration: "none",
-              color: colors.ink,
-              borderBottom: `1px solid transparent`,
-              "&:hover": {
+              color: "inherit",
+              "&:hover .case-study-title": {
                 borderBottomColor: colors.accentSoft,
                 color: colors.logoWordmark,
               },
+              "&:hover .case-study-thumb": {
+                transform: "scale(1.04)",
+              },
             }}
           >
-            {study.title}
-          </Typography>
-          <Typography sx={mutedTextSx}>{study.summary}</Typography>
+            <Box
+              className="case-study-thumb"
+              component="img"
+              src={study.poster}
+              alt=""
+              sx={{
+                display: "block",
+                width: "100%",
+                aspectRatio: "16 / 9",
+                objectFit: "cover",
+                mb: 1.25,
+                bgcolor: colors.dark,
+                transformOrigin: "center center",
+                transition: "transform 220ms ease",
+                "@media (prefers-reduced-motion: reduce)": {
+                  transition: "none",
+                },
+              }}
+            />
+            <Typography
+              className="case-study-title"
+              component="h2"
+              sx={{
+                ...contentItemTitleSx,
+                mb: 0.35,
+                display: "inline",
+                borderBottom: `1px solid transparent`,
+                color: colors.ink,
+              }}
+            >
+              {study.title}
+            </Typography>
+            <Typography sx={{ ...mutedTextSx, mt: 0.5 }}>
+              {study.summary}
+            </Typography>
+          </Box>
         </Box>
       ))}
 
@@ -81,6 +123,7 @@ const CaseStudiesPage = () => (
             borderLeft: `3px solid ${
               logoAccentCycle[(caseStudies.length + index) % logoAccentCycle.length]
             }`,
+            minWidth: 0,
           }}
         >
           <Typography

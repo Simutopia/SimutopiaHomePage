@@ -200,7 +200,7 @@ const ContentGroup = ({ title, items, accentColor, reversed = false }) => {
           >
             Case studies
           </Typography>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
             {relatedStudies.map((study) => (
               <Typography
                 key={study.slug}
@@ -208,17 +208,20 @@ const ContentGroup = ({ title, items, accentColor, reversed = false }) => {
                 to={`/case-studies/${study.slug}`}
                 sx={{
                   ...bodyTextSx,
-                  color: colors.logoWordmark,
-                  fontWeight: 600,
+                  fontSize: "0.88rem",
+                  px: 1.25,
+                  py: 0.45,
+                  borderRadius: 1,
+                  border: `1px solid ${colors.borderStrong}`,
+                  color: colors.body,
                   textDecoration: "none",
-                  width: "fit-content",
-                  borderBottom: `1px solid ${colors.accentSoft}`,
                   "&:hover": {
+                    borderColor: colors.accentSoft,
                     color: colors.ink,
                   },
                 }}
               >
-                {study.title} →
+                {study.title}
               </Typography>
             ))}
           </Box>

@@ -112,6 +112,105 @@ const caseStudies = [
     ],
     cta: "Learn how we can help you design safer, smarter, and more efficient spaces through human flow simulation studies.",
   },
+  {
+    slug: "animatronics-system-design",
+    title: "Animatronics System Design",
+    shortTitle: "Animatronics",
+    summary:
+      "Multi-body dynamics models of an animatronic figure used to validate kinematics, size actuators and bearings from joint loads, and deploy inverse-kinematics control before production.",
+    keywords: [
+      "Mechanical Design, Structural Analysis & Drawings",
+      "Control Systems Modeling",
+      "Real-Time Simulation & Testing",
+      "Themed Entertainment",
+      "Robotics",
+    ],
+    video: "/casestudies/animatronics-system-design/animatronics-system-design.mp4",
+    poster: "/images/animatronics-poster.jpg",
+    goals: [
+      "Develop a multi-body dynamics model of the animatronic system for design studies.",
+      "Validate the range of motion for each mechanism.",
+      "Select actuators and bearings based on dynamic loads at the joints.",
+      "Perform structural integrity analysis (FEA) on critical components using those dynamic loads.",
+      "Perform modal analysis on the entire figure to determine natural frequencies.",
+      "Design and deploy advanced motion control algorithms, including inverse kinematics (IK), to generate motor commands from desired end-effector motion.",
+    ],
+    approach: [
+      "Developed multi-body kinematics and rigid body dynamics (RBD) models of the animatronic system in Simscape™ Multibody by leveraging our home-grown NewtonsLab toolset.",
+      "Used the kinematics models to validate range of motion for each mechanism.",
+      "Used the RBD models to calculate actuator joint torques/forces and reaction loads at each of the bearings for the desired input motion profiles.",
+      "Used NewtonsLab post-processing tool to perform actuator selection and bearing life calculations.",
+      "Used Ansys to perform static structural analysis on key structural components using critical load-cases from the RBD simulations.",
+      "Deployed the IK calculations that transform end-effector motion into actuator motion commands on the PLC control system using automatic code-generation tools.",
+    ],
+    outcomes: [
+      "Worked closely with the client through each design iteration, using simulation and analysis to quickly converge on a design that met all kinematic and dynamic motion requirements and significantly cut concept-to-production time.",
+      "Determined the exact actuators needed to achieve the desired animatronic performance. With actuator lead times of up to 6 months, the client was able to pre-order components and meet the target production schedule.",
+    ],
+    cta: "Learn how we can help accelerate your machine design and controls development efforts using model-based design.",
+  },
+  {
+    slug: "realistic-soil-loads-using-dem",
+    title: "Realistic Soil Loads Modeling using DEM",
+    shortTitle: "Soil Loads",
+    summary:
+      "Cosimulation between Simscape™ and ThreeParticle/CAE™ that brings realistic bulk-material loads into system-level models of material-handling machines.",
+    keywords: [
+      "Heavy Equipment",
+      "Digital Twin Modeling",
+      "Control Systems Modeling",
+    ],
+    poster: "/images/soil-loads-poster.jpg",
+    goals: [
+      "Build a cosimulation framework between Simscape™ and ThreeParticle/CAE™ (DEM) that can pass realistic dynamic bulk-material loads into a system-level machine model.",
+      "Use the framework on an excavator example to incorporate soil–bucket interaction loads for mechanical design analysis and advanced controls design.",
+      "Establish a reusable approach for material-handling equipment where bulk-material contact loads drive machine performance.",
+    ],
+    approach: [
+      "Developed an excavator system dynamics model comprising the mechanical and hydraulic subsystems in Simscape™.",
+      "Developed a cosimulation framework between Simulink® / Simscape™ and ThreeParticle/CAE™ to calculate realistic dynamic soil loads experienced by the machine.",
+      "Coupled DEM-predicted contact loads back into the system-level model so design and controls studies reflect true bulk-material interaction forces.",
+      "Built custom application tooling that combines the two simulation platforms into a practical workflow for engineers.",
+    ],
+    outcomes: [
+      "Enabled accurate calculation of soil loads—often a critical share of the overall dynamic loads on the machine—inside the system-level simulation.",
+      "Delivered a reusable cosimulation framework for incorporating realistic dynamic load interactions between bulk materials and material-handling equipment.",
+      "Demonstrated that combining Simscape™ and ThreeParticle/CAE™ in a custom software workflow makes DEM-informed system design practical for engineering teams.",
+    ],
+    cta: "Learn how we can help you bring realistic bulk-material loads into your system models through cosimulation between multi-domain machine models and DEM.",
+  },
+  {
+    slug: "wheel-loader-cvt-design",
+    title: "Wheel Loader CVT Design",
+    shortTitle: "Wheel Loader CVT",
+    summary:
+      "A multi-domain wheel loader and power-split hydromechanical CVT model used to optimize gear ratios, evaluate efficiency, and validate seamless clutch-shift control logic.",
+    keywords: [
+      "Heavy Equipment",
+      "Digital Twin Modeling",
+      "Control Systems Modeling",
+      "Apps Development",
+    ],
+    poster: "/images/wheel-loader-poster.jpg",
+    goals: [
+      "Model full-vehicle wheel loader dynamics to define torque and speed requirements for a new CVT architecture.",
+      "Build a dynamic simulation model of a power-split hydromechanical CVT to evaluate transient behavior and efficiency.",
+      "Optimize CVT system parameters for maximum duty-cycle efficiency while satisfying performance targets and packaging constraints.",
+      "Integrate the CVT subsystem into the full-vehicle model to develop and validate supervisory clutch-control logic.",
+    ],
+    approach: [
+      "Built a multi-domain wheel loader system model in Simscape™ capturing coupled mechanical drivetrain and working-hydraulic loads.",
+      "Modeled the power-split hydromechanical CVT architecture by combining planetary gear trains and hydrostatic pump/motor dynamics in Simscape™ Driveline™ and Simscape™ Multibody™.",
+      "Developed a custom MATLAB® optimization app to tune planetary gear ratios against power transmission requirements, pump characteristics, and spatial packaging limits.",
+      "Designed a supervisory state-machine controller in Stateflow® to manage range shifts and clutch engagement, validating smooth transitions within the closed-loop vehicle model.",
+    ],
+    outcomes: [
+      "Delivered a reusable MATLAB® optimization app that rapidly identifies optimal planetary gear ratios from vehicle and packaging specs, significantly cutting manual design iteration time.",
+      "Demonstrated a scalable workflow integrating Simscape™ Driveline™ and Multibody models to evaluate system efficiency and shift quality prior to physical prototyping.",
+      "Verified supervisory clutch-control logic under realistic wheel loader duty cycles, ensuring smooth power delivery across operating modes.",
+    ],
+    cta: "Learn how we can help you reduce time to market using digital twins of your machines to perform design analysis and control software development.",
+  },
 ];
 
 export const getCaseStudyBySlug = (slug) =>

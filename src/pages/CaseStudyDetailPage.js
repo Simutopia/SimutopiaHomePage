@@ -98,24 +98,42 @@ const CaseStudyDetailPage = () => {
       introMaxWidth={880}
       beforeTitle={<AllCaseStudiesLink />}
     >
-      <Box sx={{ mb: { xs: 3, md: 4 } }}>
-        <Box
-          component="video"
-          src={study.video}
-          poster={study.poster}
-          controls
-          playsInline
-          preload="metadata"
-          sx={{
-            display: "block",
-            width: "100%",
-            maxHeight: { xs: 320, md: 480 },
-            objectFit: "contain",
-            borderRadius: 1.5,
-            bgcolor: colors.dark,
-          }}
-        />
-      </Box>
+      {study.video || study.poster ? (
+        <Box sx={{ mb: { xs: 3, md: 4 } }}>
+          {study.video ? (
+            <Box
+              component="video"
+              src={study.video}
+              poster={study.poster}
+              controls
+              playsInline
+              preload="metadata"
+              sx={{
+                display: "block",
+                width: "100%",
+                maxHeight: { xs: 320, md: 480 },
+                objectFit: "contain",
+                borderRadius: 1.5,
+                bgcolor: colors.dark,
+              }}
+            />
+          ) : (
+            <Box
+              component="img"
+              src={study.poster}
+              alt=""
+              sx={{
+                display: "block",
+                width: "100%",
+                maxHeight: { xs: 320, md: 480 },
+                objectFit: "cover",
+                borderRadius: 1.5,
+                bgcolor: colors.dark,
+              }}
+            />
+          )}
+        </Box>
+      ) : null}
 
       <Box
         sx={{
