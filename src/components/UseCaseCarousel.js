@@ -87,9 +87,9 @@ const UseCaseCarousel = () => {
       onMouseLeave={() => setPaused(false)}
       sx={{
         position: "relative",
-        height: { xs: "56vh", md: "72vh" },
-        minHeight: 320,
-        maxHeight: 720,
+        height: { xs: "42vh", md: "52vh" },
+        minHeight: 260,
+        maxHeight: 520,
         overflow: "hidden",
         bgcolor: colors.dark,
         color: "common.white",
@@ -170,7 +170,7 @@ const UseCaseCarousel = () => {
           component="h1"
           sx={{
             fontFamily: fonts.sans,
-            fontSize: { xs: "2rem", md: "3.25rem" },
+            fontSize: { xs: "1.75rem", md: "2.75rem" },
             fontWeight: 300,
             lineHeight: 1.15,
             mb: 1,
@@ -181,7 +181,7 @@ const UseCaseCarousel = () => {
         <Typography
           sx={{
             fontFamily: fonts.sans,
-            fontSize: { xs: "1.05rem", md: "1.35rem" },
+            fontSize: { xs: "0.98rem", md: "1.2rem" },
             opacity: 0.92,
             mb: 2.5,
           }}

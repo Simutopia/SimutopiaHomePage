@@ -13,10 +13,10 @@ import {
 
 /** Listing titles for studies not yet fully authored */
 const upcomingTitles = [
-  "Realistic Soil Loads Modeling using DEM",
-  "Wheel Loader",
   "Autonomous mining machine",
   "Forklift Stability Analysis",
+  "Battery System Modeling",
+  "Quadruped Motion Control",
   <><H2Formula /> Fuel Cell Power System</>,
   <><H2Formula /> Refueling</>,
   "Traffic Flow Simulation",
@@ -25,7 +25,7 @@ const upcomingTitles = [
 const CaseStudiesPage = () => (
   <ContentPageShell
     title="Case Studies"
-    intro="Brief highlights from projects we’ve delivered across modeling, simulation, and analysis."
+    intro="Selected case studies highlighting our modeling, simulation, and analysis capabilities."
   >
     <Box
       component="ol"

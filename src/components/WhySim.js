@@ -12,7 +12,6 @@ import {
   bodyTextSx,
   colors,
   contentItemTitleSx,
-  eyebrowSx,
   sectionIntroMb,
   sectionIntroSx,
   sectionPy,
@@ -115,38 +114,33 @@ const WhySim = () => {
           <Typography
             sx={{
               ...sectionIntroSx,
-              maxWidth: 520,
+              maxWidth: 560,
             }}
           >
-            Understand the{" "}
-            <Box
-              component="span"
-              sx={{
-                position: "relative",
-                fontWeight: 600,
-                color: colors.ink,
-                "&::after": {
-                  content: '""',
-                  position: "absolute",
-                  left: 0,
-                  right: 0,
-                  bottom: -2,
-                  height: 3,
-                  borderRadius: 999,
-                  background: colors.accentSoft,
-                  transform: visible ? "scaleX(1)" : "scaleX(0)",
-                  transformOrigin: "left center",
-                  transition: prefersReducedMotion
-                    ? "none"
-                    : "transform 700ms ease 350ms",
-                },
-              }}
-            >
-              dynamic behavior
+            We simulate to{" "}
+            <Box component="span" sx={{ fontWeight: 700, color: colors.ink }}>
+              understand the dynamic behavior
             </Box>{" "}
-            of the system
+            of the system.
           </Typography>
         </Box>
+
+        <Typography
+          sx={{
+            ...sectionIntroSx,
+            textAlign: "center",
+            maxWidth: 520,
+            mx: "auto",
+            mb: { xs: 2.5, md: 3 },
+            opacity: visible ? 1 : 0,
+            transform: visible ? "translateY(0)" : "translateY(16px)",
+            transition: prefersReducedMotion
+              ? "none"
+              : "opacity 650ms ease 120ms, transform 650ms ease 120ms",
+          }}
+        >
+          Simulations enable us…
+        </Typography>
 
         <Box
           sx={{
@@ -235,16 +229,6 @@ const WhySim = () => {
                   <Icon fontSize="inherit" />
                 </Box>
                 <Box sx={{ flex: 1, width: "100%" }}>
-                  <Typography
-                    component="p"
-                    sx={{
-                      ...eyebrowSx,
-                      color: colors.soft,
-                      mb: 0.3,
-                    }}
-                  >
-                    {String(index + 1).padStart(2, "0")}
-                  </Typography>
                   <Typography
                     component="h3"
                     sx={{
