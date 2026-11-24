@@ -91,15 +91,7 @@ const caseStudies = [
     approach: [
       "Developed a detailed 3D spatial model of the entertainment center in Oasys MassMotion.",
       "Leveraged the “BIM Import” functionality to import a model of the system true to scale.",
-      {
-        text: "Developed advanced control algorithms for smart guest flow management including:",
-        children: [
-          "Dynamic dispatching",
-          "Flow diversion",
-          "Unidirectional routing",
-          "Metering & holding",
-        ],
-      },
+      "Developed advanced control algorithms for smart guest flow management.",
       "Performed “what if” studies using Monte Carlo simulation approach with a vast range of operating conditions and guest behavioral metrics.",
       "Created scripts in MATLAB® to import the results easily from large numbers of simulations and create plots that help with analyzing the results.",
     ],
