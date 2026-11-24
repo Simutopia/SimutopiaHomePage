@@ -23,6 +23,14 @@ const slides = [
     caseStudyLabel: "Human Flow Simulations",
   },
   {
+    title: "Animatronics",
+    subtitle: "Multi-body dynamics, actuator sizing, and motion control",
+    image: "/images/animatronics-poster.jpg",
+    video: "/casestudies/animatronics-system-design/animatronics-system-design.mp4",
+    caseStudyPath: "/case-studies/animatronics-system-design",
+    caseStudyLabel: "Animatronics System Design",
+  },
+  {
     title: "Industrial Automation",
     subtitle: "Multi-domain machines, optimization, and predictive AI",
     image: "/images/industrialAutomation.png",
@@ -230,7 +238,7 @@ const UseCaseCarousel = () => {
                 },
               }}
             >
-              View case study
+              {active.caseStudyLabel}
             </Box>
           ) : (
             <Box

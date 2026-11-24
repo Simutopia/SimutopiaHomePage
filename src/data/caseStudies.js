@@ -112,6 +112,43 @@ const caseStudies = [
     ],
     cta: "Learn how we can help you design safer, smarter, and more efficient spaces through human flow simulation studies.",
   },
+  {
+    slug: "animatronics-system-design",
+    title: "Animatronics System Design",
+    shortTitle: "Animatronics",
+    summary:
+      "Multi-body dynamics models of an animatronic figure used to validate kinematics, size actuators and bearings from joint loads, and deploy inverse-kinematics control before production.",
+    keywords: [
+      "Mechanical Design, Structural Analysis & Drawings",
+      "Control Systems Modeling",
+      "Real-Time Simulation & Testing",
+      "Themed Entertainment",
+      "Robotics",
+    ],
+    video: "/casestudies/animatronics-system-design/animatronics-system-design.mp4",
+    poster: "/images/animatronics-poster.jpg",
+    goals: [
+      "Develop a multi-body dynamics model of the animatronic system for design studies.",
+      "Validate the range of motion for each mechanism.",
+      "Select actuators and bearings based on dynamic loads at the joints.",
+      "Perform structural integrity analysis (FEA) on critical components using those dynamic loads.",
+      "Perform modal analysis on the entire figure to determine natural frequencies.",
+      "Design and deploy advanced motion control algorithms, including inverse kinematics (IK), to generate motor commands from desired end-effector motion.",
+    ],
+    approach: [
+      "Developed multi-body kinematics and rigid body dynamics (RBD) models of the animatronic system in Simscape™ Multibody by leveraging our home-grown NewtonsLab toolset.",
+      "Used the kinematics models to validate range of motion for each mechanism.",
+      "Used the RBD models to calculate actuator joint torques/forces and reaction loads at each of the bearings for the desired input motion profiles.",
+      "Used NewtonsLab post-processing tool to perform actuator selection and bearing life calculations.",
+      "Used Ansys to perform static structural analysis on key structural components using critical load-cases from the RBD simulations.",
+      "Deployed the IK calculations that transform end-effector motion into actuator motion commands on the PLC control system using automatic code-generation tools.",
+    ],
+    outcomes: [
+      "Worked closely with the client through each design iteration, using simulation and analysis to quickly converge on a design that met all kinematic and dynamic motion requirements and significantly cut concept-to-production time.",
+      "Determined the exact actuators needed to achieve the desired animatronic performance. With actuator lead times of up to 6 months, the client was able to pre-order components and meet the target production schedule.",
+    ],
+    cta: "Learn how we can help accelerate your machine design and controls development efforts using model-based design.",
+  },
 ];
 
 export const getCaseStudyBySlug = (slug) =>
