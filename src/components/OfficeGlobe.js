@@ -1,16 +1,91 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Box, useMediaQuery } from "@mui/material";
 import Globe from "react-globe.gl";
+import {
+  SRGBColorSpace,
+  ShaderMaterial,
+  TextureLoader,
+  Vector2,
+} from "three";
+import {
+  century,
+  declination,
+  equationOfTime,
+} from "solar-calculator";
 import { flagSvgMarkup } from "./FlagIcon";
 import offices from "../data/offices";
+import { formatOfficeTime } from "../utils/officeTime";
 import { colors } from "../theme/tokens";
 
-const EARTH_TEXTURE =
-  "//cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg";
-const BUMP_TEXTURE =
-  "//cdn.jsdelivr.net/npm/three-globe/example/img/earth-topology.png";
 const BACKGROUND_TEXTURE =
-  "//cdn.jsdelivr.net/npm/three-globe/example/img/night-sky.png";
+  "https://cdn.jsdelivr.net/npm/three-globe/example/img/night-sky.png";
+const DAY_TEXTURE =
+  "https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-day.jpg";
+const NIGHT_TEXTURE =
+  "https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg";
+
+const dayNightShader = {
+  vertexShader: `
+    varying vec3 vNormal;
+    varying vec2 vUv;
+    void main() {
+      vNormal = normalize(normalMatrix * normal);
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    #define PI 3.141592653589793
+    uniform sampler2D dayTexture;
+    uniform sampler2D nightTexture;
+    uniform vec2 sunPosition;
+    uniform vec2 globeRotation;
+    varying vec3 vNormal;
+    varying vec2 vUv;
+
+    float toRad(in float a) {
+      return a * PI / 180.0;
+    }
+
+    vec3 Polar2Cartesian(in vec2 c) {
+      float theta = toRad(90.0 - c.x);
+      float phi = toRad(90.0 - c.y);
+      return vec3(
+        sin(phi) * cos(theta),
+        cos(phi),
+        sin(phi) * sin(theta)
+      );
+    }
+
+    void main() {
+      float invLon = toRad(globeRotation.x);
+      float invLat = -toRad(globeRotation.y);
+      mat3 rotX = mat3(
+        1, 0, 0,
+        0, cos(invLat), -sin(invLat),
+        0, sin(invLat), cos(invLat)
+      );
+      mat3 rotY = mat3(
+        cos(invLon), 0, sin(invLon),
+        0, 1, 0,
+        -sin(invLon), 0, cos(invLon)
+      );
+      vec3 rotatedSunDirection = rotX * rotY * Polar2Cartesian(sunPosition);
+      float intensity = dot(normalize(vNormal), normalize(rotatedSunDirection));
+      vec4 dayColor = texture2D(dayTexture, vUv);
+      vec4 nightColor = texture2D(nightTexture, vUv);
+      float blendFactor = smoothstep(-0.1, 0.1, intensity);
+      gl_FragColor = mix(nightColor, dayColor, blendFactor);
+    }
+  `,
+};
+
+const sunPosAt = (dt) => {
+  const day = new Date(+dt).setUTCHours(0, 0, 0, 0);
+  const t = century(dt);
+  const longitude = ((day - dt) / 864e5) * 360 - 180;
+  return [longitude - equationOfTime(t) / 4, declination(t)];
+};
 
 const createPinElement = (office, isActive, onSelect) => {
   const root = document.createElement("button");
@@ -54,8 +129,21 @@ const createPinElement = (office, isActive, onSelect) => {
     `opacity:${isActive ? 1 : 0.85}`,
   ].join(";");
 
+  const timeLabel = document.createElement("span");
+  timeLabel.className = "office-pin-time";
+  timeLabel.dataset.officeTimezone = office.timeZone;
+  timeLabel.textContent = formatOfficeTime(office.timeZone);
+  timeLabel.style.cssText = [
+    "color:rgba(255,255,255,0.92)",
+    'font:500 11px/1.2 "IBM Plex Sans",Segoe UI,sans-serif',
+    "text-shadow:0 1px 4px rgba(0,0,0,0.75)",
+    "white-space:nowrap",
+    `opacity:${isActive ? 0.95 : 0.8}`,
+  ].join(";");
+
   root.appendChild(flagWrap);
   root.appendChild(label);
+  root.appendChild(timeLabel);
   root.addEventListener("click", (event) => {
     event.stopPropagation();
     onSelect(office.id);
@@ -64,11 +152,14 @@ const createPinElement = (office, isActive, onSelect) => {
   return root;
 };
 
-const OfficeGlobe = ({ activeOfficeId, onSelectOffice }) => {
+const OfficeGlobe = ({ activeOfficeId, onSelectOffice, now }) => {
   const containerRef = useRef(null);
   const globeRef = useRef(null);
+  const globeMaterialRef = useRef(null);
   const [size, setSize] = useState({ width: 480, height: 480 });
+  const [globeMaterial, setGlobeMaterial] = useState(null);
   const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const clockMs = now ?? Date.now();
 
   useEffect(() => {
     const node = containerRef.current;
@@ -87,8 +178,57 @@ const OfficeGlobe = ({ activeOfficeId, onSelectOffice }) => {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    const loader = new TextureLoader();
+
+    Promise.all([loader.loadAsync(DAY_TEXTURE), loader.loadAsync(NIGHT_TEXTURE)])
+      .then(([dayTexture, nightTexture]) => {
+        if (cancelled) return;
+        dayTexture.colorSpace = SRGBColorSpace;
+        nightTexture.colorSpace = SRGBColorSpace;
+        const [lng, lat] = sunPosAt(Date.now());
+        const material = new ShaderMaterial({
+          uniforms: {
+            dayTexture: { value: dayTexture },
+            nightTexture: { value: nightTexture },
+            sunPosition: { value: new Vector2(lng, lat) },
+            globeRotation: { value: new Vector2() },
+          },
+          vertexShader: dayNightShader.vertexShader,
+          fragmentShader: dayNightShader.fragmentShader,
+          toneMapped: false,
+        });
+        globeMaterialRef.current = material;
+        setGlobeMaterial(material);
+      })
+      .catch(() => {
+        // Keep globe unmounted if textures fail; office cards still show times.
+      });
+
+    return () => {
+      cancelled = true;
+      if (globeMaterialRef.current) {
+        globeMaterialRef.current.dispose();
+        globeMaterialRef.current = null;
+      }
+    };
+  }, []);
+
+  // Refresh sun position about once a minute.
+  useEffect(() => {
+    if (!globeMaterial) return undefined;
+    const applySun = () => {
+      const [lng, lat] = sunPosAt(Date.now());
+      globeMaterial.uniforms.sunPosition.value.set(lng, lat);
+    };
+    applySun();
+    const id = window.setInterval(applySun, 60_000);
+    return () => window.clearInterval(id);
+  }, [globeMaterial]);
+
+  useEffect(() => {
     const globe = globeRef.current;
-    if (!globe) return undefined;
+    if (!globe || !globeMaterial) return undefined;
 
     const active =
       offices.find((office) => office.id === activeOfficeId) || offices[0];
@@ -106,7 +246,7 @@ const OfficeGlobe = ({ activeOfficeId, onSelectOffice }) => {
     }
 
     return undefined;
-  }, [activeOfficeId, prefersReducedMotion, size.width]);
+  }, [activeOfficeId, prefersReducedMotion, size.width, globeMaterial]);
 
   const arcsData = useMemo(
     () => [
@@ -130,6 +270,17 @@ const OfficeGlobe = ({ activeOfficeId, onSelectOffice }) => {
     [activeOfficeId]
   );
 
+  // Update pin clock text in place to avoid remounting HTML markers every second.
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root) return;
+    root.querySelectorAll("[data-office-timezone]").forEach((node) => {
+      const timeZone = node.getAttribute("data-office-timezone");
+      if (!timeZone) return;
+      node.textContent = formatOfficeTime(timeZone, new Date(clockMs));
+    });
+  }, [clockMs]);
+
   const handlePinSelect = useCallback(
     (officeId) => {
       onSelectOffice?.(officeId);
@@ -141,6 +292,12 @@ const OfficeGlobe = ({ activeOfficeId, onSelectOffice }) => {
     (office) => createPinElement(office, office.isActive, handlePinSelect),
     [handlePinSelect]
   );
+
+  const handleZoom = useCallback(({ lng, lat }) => {
+    const material = globeMaterialRef.current;
+    if (!material) return;
+    material.uniforms.globeRotation.value.set(lng, lat);
+  }, []);
 
   return (
     <Box
@@ -156,43 +313,56 @@ const OfficeGlobe = ({ activeOfficeId, onSelectOffice }) => {
         bgcolor: "#0b1220",
       }}
     >
-      <Globe
-        ref={globeRef}
-        width={size.width}
-        height={size.height}
-        backgroundImageUrl={BACKGROUND_TEXTURE}
-        globeImageUrl={EARTH_TEXTURE}
-        bumpImageUrl={BUMP_TEXTURE}
-        atmosphereColor={colors.accentSoft}
-        atmosphereAltitude={0.12}
-        pointsData={markerData}
-        pointLat="lat"
-        pointLng="lng"
-        pointColor="color"
-        pointAltitude={0.08}
-        pointRadius={0.45}
-        pointLabel="name"
-        htmlElementsData={markerData}
-        htmlLat="lat"
-        htmlLng="lng"
-        htmlAltitude={0.02}
-        htmlElement={htmlElement}
-        arcsData={arcsData}
-        arcColor="color"
-        arcDashLength={0.4}
-        arcDashGap={0.2}
-        arcDashAnimateTime={prefersReducedMotion ? 0 : 2500}
-        arcStroke={0.6}
-        animateIn={!prefersReducedMotion}
-        onGlobeReady={() => {
-          const globe = globeRef.current;
-          if (!globe || typeof globe.controls !== "function") return;
-          const controls = globe.controls();
-          controls.autoRotate = !prefersReducedMotion;
-          controls.autoRotateSpeed = 0.45;
-          controls.enableZoom = false;
-        }}
-      />
+      {globeMaterial ? (
+        <Globe
+          ref={globeRef}
+          width={size.width}
+          height={size.height}
+          backgroundImageUrl={BACKGROUND_TEXTURE}
+          globeMaterial={globeMaterial}
+          atmosphereColor={colors.accentSoft}
+          atmosphereAltitude={0.12}
+          pointsData={markerData}
+          pointLat="lat"
+          pointLng="lng"
+          pointColor="color"
+          pointAltitude={0.08}
+          pointRadius={0.45}
+          pointLabel="name"
+          htmlElementsData={markerData}
+          htmlLat="lat"
+          htmlLng="lng"
+          htmlAltitude={0.02}
+          htmlElement={htmlElement}
+          arcsData={arcsData}
+          arcColor="color"
+          arcDashLength={0.4}
+          arcDashGap={0.2}
+          arcDashAnimateTime={prefersReducedMotion ? 0 : 2500}
+          arcStroke={0.6}
+          animateIn={!prefersReducedMotion}
+          onZoom={handleZoom}
+          onGlobeReady={() => {
+            const globe = globeRef.current;
+            if (!globe || typeof globe.controls !== "function") return;
+            const controls = globe.controls();
+            controls.autoRotate = !prefersReducedMotion;
+            controls.autoRotateSpeed = 0.45;
+            controls.enableZoom = false;
+
+            // Sync initial POV into shader rotation.
+            if (typeof globe.pointOfView === "function") {
+              const pov = globe.pointOfView();
+              if (pov && globeMaterialRef.current) {
+                globeMaterialRef.current.uniforms.globeRotation.value.set(
+                  pov.lng,
+                  pov.lat
+                );
+              }
+            }
+          }}
+        />
+      ) : null}
     </Box>
   );
 };

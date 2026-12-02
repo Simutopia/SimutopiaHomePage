@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { EmailOutlined, PhoneOutlined } from "@mui/icons-material";
+import { AccessTimeOutlined, EmailOutlined, PhoneOutlined } from "@mui/icons-material";
 import { Box, Link, Stack, Typography } from "@mui/material";
 import ContentPageShell from "./ContentPageShell";
 import OfficeGlobe from "./OfficeGlobe";
 import FlagIcon from "./FlagIcon";
 import offices from "../data/offices";
+import useNow from "../hooks/useNow";
+import { formatOfficeTime } from "../utils/officeTime";
 import {
   bodyTextSx,
   colors,
@@ -15,6 +17,7 @@ import {
 
 const ContactSection = () => {
   const [activeOfficeId, setActiveOfficeId] = useState(offices[0].id);
+  const now = useNow(1000);
 
   return (
     <ContentPageShell
@@ -34,6 +37,7 @@ const ContactSection = () => {
         <OfficeGlobe
           activeOfficeId={activeOfficeId}
           onSelectOffice={setActiveOfficeId}
+          now={now}
         />
 
         <Stack spacing={2}>
@@ -126,22 +130,36 @@ const ContactSection = () => {
                   ))}
                 </Box>
 
-                <Link
-                  href={office.phoneHref}
-                  color="inherit"
-                  underline="hover"
-                  onClick={(event) => event.stopPropagation()}
-                  sx={{
-                    ...mutedTextSx,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 1,
-                    textDecoration: "none",
-                  }}
-                >
-                  <PhoneOutlined fontSize="small" />
-                  {office.phone}
-                </Link>
+                <Stack spacing={1.25} sx={{ pl: 0.25 }}>
+                  <Typography
+                    sx={{
+                      ...mutedTextSx,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1,
+                    }}
+                  >
+                    <AccessTimeOutlined fontSize="small" />
+                    {formatOfficeTime(office.timeZone, new Date(now))}
+                  </Typography>
+
+                  <Link
+                    href={office.phoneHref}
+                    color="inherit"
+                    underline="hover"
+                    onClick={(event) => event.stopPropagation()}
+                    sx={{
+                      ...mutedTextSx,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1,
+                      textDecoration: "none",
+                    }}
+                  >
+                    <PhoneOutlined fontSize="small" />
+                    {office.phone}
+                  </Link>
+                </Stack>
               </Box>
             );
           })}
