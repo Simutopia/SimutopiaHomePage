@@ -31,6 +31,22 @@ const slides = [
     caseStudyLabel: "Animatronics System Design",
   },
   {
+    title: "Bulk Material Handling",
+    subtitle: "DEM cosimulation for realistic bulk-material machine loads",
+    image: "/images/soil-loads-poster.jpg",
+    video: "/casestudies/realistic-soil-loads-using-dem/realistic-soil-loads-using-dem.mp4",
+    caseStudyPath: "/case-studies/realistic-soil-loads-using-dem",
+    caseStudyLabel: "Realistic Soil Loads Modeling using DEM",
+  },
+  {
+    title: "Heavy Equipment",
+    subtitle: "Power-split hydromechanical CVT modeling and shift control",
+    image: "/images/wheel-loader-poster.jpg",
+    video: "/casestudies/wheel-loader-cvt-design/wheel-loader-cvt-design.mp4",
+    caseStudyPath: "/case-studies/wheel-loader-cvt-design",
+    caseStudyLabel: "Wheel Loader CVT Design",
+  },
+  {
     title: "Industrial Automation",
     subtitle: "Multi-domain machines, optimization, and predictive AI",
     image: "/images/industrialAutomation.png",

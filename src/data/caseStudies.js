@@ -152,6 +152,7 @@ const caseStudies = [
       "Digital Twin Modeling",
       "Control Systems Modeling",
     ],
+    video: "/casestudies/realistic-soil-loads-using-dem/realistic-soil-loads-using-dem.mp4",
     poster: "/images/soil-loads-poster.jpg",
     goals: [
       "Build a cosimulation framework between Simscape™ and ThreeParticle/CAE™ (DEM) that can pass realistic dynamic bulk-material loads into a system-level machine model.",
@@ -183,6 +184,7 @@ const caseStudies = [
       "Control Systems Modeling",
       "Apps Development",
     ],
+    video: "/casestudies/wheel-loader-cvt-design/wheel-loader-cvt-design.mp4",
     poster: "/images/wheel-loader-poster.jpg",
     goals: [
       "Model full-vehicle wheel loader dynamics to define torque and speed requirements for a new CVT architecture.",

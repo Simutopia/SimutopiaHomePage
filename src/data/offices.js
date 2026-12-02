@@ -5,6 +5,7 @@ const offices = [
     id: "usa",
     name: "USA Office",
     city: "Tampa",
+    timeZone: "America/New_York",
     lat: 28.148,
     lng: -82.37,
     lines: ["17221 Broadoak Dr.", "Tampa, FL 33647"],
@@ -19,6 +20,7 @@ const offices = [
     id: "india",
     name: "India Office",
     city: "Visakhapatnam",
+    timeZone: "Asia/Kolkata",
     lat: 17.723,
     lng: 83.336,
     lines: [
