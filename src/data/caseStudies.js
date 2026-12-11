@@ -205,6 +205,37 @@ const caseStudies = [
     ],
     cta: "Learn how we can help you reduce time to market using digital twins of your machines to perform design analysis and control software development.",
   },
+  {
+    slug: "quadruped-motion-control",
+    title: "Quadruped Motion Control",
+    shortTitle: "Quadruped Control",
+    summary:
+      "A multi-body dynamics model of a quadruped robot with full ground-contact dynamics used to size actuators and bearings and develop advanced stabilization and motion control algorithms.",
+    keywords: [
+      "Robotics",
+      "Digital Twin Modeling",
+      "Control Systems Modeling",
+    ],
+    video: "/casestudies/quadruped-motion-control/quadruped-motion-control.mp4",
+    poster: "/images/quadruped-poster.jpg",
+    goals: [
+      "Develop a multi-body dynamics model of the quadruped robot to support mechanical and controls design studies.",
+      "Size actuators and bearings using dynamic joint and reaction loads across target operating profiles.",
+      "Design and validate advanced stabilization and motion control algorithms for dynamic locomotion.",
+    ],
+    approach: [
+      "Developed multi-body kinematics and rigid-body dynamics models of the quadruped robot in Simscape™ Multibody™, incorporating full ground-contact dynamics.",
+      "Simulated target motion profiles to compute actuator joint torques and forces as well as bearing reaction loads across the mechanism.",
+      "Designed a whole-body controller (WBC) capable of commanding standing balance and locomotion trajectories, including crawl and trot gaits.",
+      "Used the closed-loop system dynamics model (robot plant and WBC) as a simulation environment to train a reinforcement learning agent for motion control.",
+      "Developed a hybrid control architecture combining the deterministic WBC with the reinforcement learning agent to achieve highly dynamic gaits.",
+    ],
+    outcomes: [
+      "Sized the actuators and bearings required for the quadruped robot to achieve target motion trajectories prior to hardware build.",
+      "Demonstrated a hybrid control architecture combining whole-body control and reinforcement learning to reliably execute highly dynamic gaits.",
+    ],
+    cta: "Learn how we can help you reduce time to market using digital twins of your machines to perform design analysis and control software development.",
+  },
 ];
 
 export const getCaseStudyBySlug = (slug) =>

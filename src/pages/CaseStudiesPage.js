@@ -16,7 +16,6 @@ const upcomingTitles = [
   "Autonomous mining machine",
   "Forklift Stability Analysis",
   "Battery System Modeling",
-  "Quadruped Motion Control",
   <><H2Formula /> Fuel Cell Power System</>,
   <><H2Formula /> Refueling</>,
   "Traffic Flow Simulation",
@@ -75,25 +74,27 @@ const CaseStudiesPage = () => (
               },
             }}
           >
-            <Box
-              className="case-study-thumb"
-              component="img"
-              src={study.poster}
-              alt=""
-              sx={{
-                display: "block",
-                width: "100%",
-                aspectRatio: "16 / 9",
-                objectFit: "cover",
-                mb: 1.25,
-                bgcolor: colors.dark,
-                transformOrigin: "center center",
-                transition: "transform 220ms ease",
-                "@media (prefers-reduced-motion: reduce)": {
-                  transition: "none",
-                },
-              }}
-            />
+            {study.poster ? (
+              <Box
+                className="case-study-thumb"
+                component="img"
+                src={study.poster}
+                alt=""
+                sx={{
+                  display: "block",
+                  width: "100%",
+                  aspectRatio: "16 / 9",
+                  objectFit: "cover",
+                  mb: 1.25,
+                  bgcolor: colors.dark,
+                  transformOrigin: "center center",
+                  transition: "transform 220ms ease",
+                  "@media (prefers-reduced-motion: reduce)": {
+                    transition: "none",
+                  },
+                }}
+              />
+            ) : null}
             <Typography
               className="case-study-title"
               component="h2"
