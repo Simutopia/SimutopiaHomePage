@@ -47,6 +47,14 @@ const slides = [
     caseStudyLabel: "Wheel Loader CVT Design",
   },
   {
+    title: "Robotics",
+    subtitle: "Quadruped dynamics, whole-body control, and reinforcement learning",
+    image: "/images/quadruped-poster.jpg",
+    video: "/casestudies/quadruped-motion-control/quadruped-motion-control.mp4",
+    caseStudyPath: "/case-studies/quadruped-motion-control",
+    caseStudyLabel: "Quadruped Motion Control",
+  },
+  {
     title: "Industrial Automation",
     subtitle: "Multi-domain machines, optimization, and predictive AI",
     image: "/images/industrialAutomation.png",
