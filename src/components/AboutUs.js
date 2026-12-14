@@ -1,4 +1,4 @@
-import { Box, Container, Typography } from "@mui/material";
+import { Box, Container, Link, Typography } from "@mui/material";
 import ContentPageShell from "./ContentPageShell";
 import VDiagram from "./VDiagram";
 import CoreValuesSection from "./CoreValuesSection";
@@ -370,6 +370,77 @@ const AboutDetail = () => (
           </Box>
         </Box>
       ))}
+    </Box>
+
+    <Box
+      component="section"
+      aria-label="Our Team"
+      sx={{
+        ...getLightAtmosphereSx(vAtmosphere),
+        borderTop: `1px solid ${colors.border}`,
+        py: sectionPy,
+      }}
+    >
+      <AtmosphereGrid variant={vAtmosphere} />
+      <Container maxWidth="md" sx={{ position: "relative" }}>
+        <Typography
+          variant="h3"
+          component="h3"
+          sx={{
+            ...sectionTitleSx,
+            my: 0,
+            mb: sectionTitleMb,
+          }}
+        >
+          Our Team
+        </Typography>
+
+        <Box
+          sx={{
+            maxWidth: 720,
+            mx: "auto",
+            overflow: "hidden",
+            borderRadius: 2,
+            mb: 2.5,
+          }}
+        >
+          <Box
+            component="img"
+            src="/images/simutopia-team-ultribe-2026.jpg"
+            alt="Simutopia team at the Ultribe Paderu Trail Running Event in Vanjangi hills near Araku"
+            sx={{
+              display: "block",
+              width: "100%",
+              height: "auto",
+            }}
+          />
+        </Box>
+
+        <Typography
+          component="p"
+          sx={{
+            ...bodyTextSx,
+            maxWidth: 720,
+            mx: "auto",
+            textAlign: "center",
+            lineHeight: 1.7,
+          }}
+        >
+          Our India team hit the trails at the Ultribe Paderu Trail Running Event on December 6,
+          2026, in the Vanjangi hills near Araku (outside Visakhapatnam). Simutopia is proud to
+          support the event as a co-sponsor and {"Ultribe’s"} Engineering Partner. Learn more at{" "}
+          <Link
+            href="https://www.vtra.run/paderu2026"
+            target="_blank"
+            rel="noopener noreferrer"
+            underline="hover"
+            sx={{ color: colors.logoWordmark, fontWeight: 500 }}
+          >
+            vtra.run/paderu2026
+          </Link>
+          .
+        </Typography>
+      </Container>
     </Box>
   </Box>
 );
