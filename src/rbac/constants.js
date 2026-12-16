@@ -2,6 +2,7 @@ const API = {
   DATA_URL: process.env.REACT_APP_API_URL || "http://localhost:5000",
   DATA_ENDPOINTS: {
     signin: "/api/users/login",
+    signinTwoFactor: "/api/users/login/2fa",
     logout: "/api/users/logout",
     currentUser: "/api/users/me",
     getAllRequests: "/api/user-requests/admin/requests",

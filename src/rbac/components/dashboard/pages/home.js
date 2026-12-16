@@ -23,6 +23,8 @@ import ShieldRoundedIcon from "@mui/icons-material/ShieldRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { useSnackbar } from "../../snackbar";
 import API from "../../../constants";
+import MyApps from "./myapps";
+import { colors } from "../../../../theme/tokens";
 
 function Home({ role, editable }) {
   const [userDetails, setUserDetails] = useState(null);
@@ -151,16 +153,16 @@ function Home({ role, editable }) {
             </Alert>
           )}
 
-          {/* Main Identity Command Banner */}
+          {/* Main Identity Banner */}
           <Paper
             elevation={0}
             className="sim-glass-card"
             sx={{
-              p: { xs: 2.5, md: 3.5 },
-              borderRadius: 3.5,
+              p: { xs: 2.5, md: 3 },
+              borderRadius: 2,
               position: "relative",
               overflow: "hidden",
-              background: "linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 249, 255, 0.95) 100%)",
+              bgcolor: colors.white,
             }}
           >
             <Stack
@@ -169,33 +171,20 @@ function Home({ role, editable }) {
               alignItems={{ xs: "flex-start", sm: "center" }}
               spacing={2.5}
             >
-              <Stack direction="row" spacing={2.5} alignItems="center">
-                <Box sx={{ position: "relative" }}>
-                  <Avatar
-                    sx={{
-                      width: 68,
-                      height: 68,
-                      fontSize: "1.7rem",
-                      fontWeight: 800,
-                      background: "linear-gradient(135deg, #0076a8 0%, #6366f1 100%)",
-                      boxShadow: "0 8px 24px -4px rgba(0, 118, 168, 0.4)",
-                      border: "3px solid #ffffff",
-                    }}
-                  >
-                    {userDetails.name.charAt(0).toUpperCase()}
-                  </Avatar>
-                  <Box
-                    className="sim-live-beacon"
-                    sx={{
-                      position: "absolute",
-                      bottom: 2,
-                      right: 2,
-                      width: 12,
-                      height: 12,
-                      border: "2px solid #fff",
-                    }}
-                  />
-                </Box>
+              <Stack direction="row" spacing={2.25} alignItems="center">
+                <Avatar
+                  sx={{
+                    width: 60,
+                    height: 60,
+                    fontSize: "1.5rem",
+                    fontWeight: 700,
+                    background: `linear-gradient(135deg, ${colors.accentBlue} 0%, ${colors.logoWordmark} 100%)`,
+                    boxShadow: "0 4px 12px rgba(46, 111, 150, 0.22)",
+                    border: `2px solid ${colors.white}`,
+                  }}
+                >
+                  {userDetails.name.charAt(0).toUpperCase()}
+                </Avatar>
 
                 <Box>
                   <Stack direction="row" spacing={1} alignItems="center">
@@ -208,7 +197,7 @@ function Home({ role, editable }) {
                         sx={{ minWidth: 200 }}
                       />
                     ) : (
-                      <Typography variant="h5" fontWeight={800} color="#0f172a">
+                      <Typography variant="h5" fontWeight={800} color={colors.ink}>
                         {userDetails.name}
                       </Typography>
                     )}
@@ -218,9 +207,9 @@ function Home({ role, editable }) {
                         size="small"
                         onClick={handleEditToggle}
                         sx={{
-                          bgcolor: editing ? "#10b981" : "rgba(0, 118, 168, 0.08)",
-                          color: editing ? "#fff" : "#0076a8",
-                          "&:hover": { bgcolor: editing ? "#059669" : "rgba(0, 118, 168, 0.15)" },
+                          bgcolor: editing ? colors.accent : "rgba(46, 111, 150, 0.08)",
+                          color: editing ? colors.white : colors.accentBlue,
+                          "&:hover": { bgcolor: editing ? "#4d8c3b" : "rgba(46, 111, 150, 0.16)" },
                         }}
                       >
                         {editing ? <CheckIcon fontSize="small" /> : <EditIcon fontSize="small" />}
@@ -240,9 +229,9 @@ function Home({ role, editable }) {
                       sx={{
                         fontWeight: 800,
                         fontSize: "0.68rem",
-                        bgcolor: "#eff6ff",
-                        color: "#1dd81d",
-                        border: "1px solid #bfdbfe",
+                        bgcolor: "rgba(46, 111, 150, 0.08)",
+                        color: colors.logoWordmark,
+                        border: "1px solid rgba(46, 111, 150, 0.25)",
                       }}
                     />
 
@@ -261,7 +250,12 @@ function Home({ role, editable }) {
                       />
                     )}
 
-                    {userDetails.subscription && (
+                    {Boolean(
+                      userDetails?.isProtectedAdmin ||
+                        String(role?.roleName || "").trim().toLowerCase() ===
+                          "superior administrator"
+                    ) &&
+                      userDetails.subscription && (
                       <Chip
                         size="small"
                         label={
@@ -294,26 +288,34 @@ function Home({ role, editable }) {
                 </Box>
               </Stack>
 
-              <Button
-                variant="outlined"
-                color="primary"
-                startIcon={<KeyRoundedIcon />}
-                onClick={handleOpenChangePassword}
-                sx={{
-                  borderRadius: 2.5,
-                  fontWeight: 700,
-                  textTransform: "none",
-                  px: 2,
-                  py: 0.8,
-                  borderColor: "#cbd5e1",
-                  bgcolor: "#ffffff",
-                  "&:hover": { borderColor: "#00a832", bgcolor: "#f0f9ff" },
-                }}
-              >
-                Change Password
-              </Button>
+              {Boolean(
+                userDetails?.isProtectedAdmin ||
+                  String(role?.roleName || "").trim().toLowerCase() ===
+                    "superior administrator"
+              ) && (
+                <Button
+                  variant="outlined"
+                  color="primary"
+                  startIcon={<KeyRoundedIcon />}
+                  onClick={handleOpenChangePassword}
+                  sx={{
+                    borderRadius: 2.5,
+                    fontWeight: 700,
+                    textTransform: "none",
+                    px: 2,
+                    py: 0.8,
+                    borderColor: colors.borderCard,
+                    bgcolor: colors.white,
+                    "&:hover": { borderColor: colors.accentBlue, bgcolor: "rgba(46, 111, 150, 0.04)" },
+                  }}
+                >
+                  Change Password
+                </Button>
+              )}
             </Stack>
           </Paper>
+
+          <MyApps />
         </Stack>
       ) : (
         <Paper elevation={0} className="sim-glass-card" sx={{ p: 6, textAlign: "center" }}>
@@ -333,7 +335,7 @@ function Home({ role, editable }) {
       >
         <DialogTitle sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <Stack direction="row" spacing={1.5} alignItems="center">
-            <Avatar sx={{ bgcolor: "rgba(0, 118, 168, 0.12)", color: "#00a816", width: 40, height: 40 }}>
+            <Avatar sx={{ bgcolor: "rgba(46, 111, 150, 0.1)", color: colors.accentBlue, width: 40, height: 40 }}>
               <KeyRoundedIcon />
             </Avatar>
             <Box>

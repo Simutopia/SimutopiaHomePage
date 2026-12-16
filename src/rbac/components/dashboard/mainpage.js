@@ -3,14 +3,12 @@ import {
   AppBar,
   Avatar,
   Box,
-  Divider,
   Drawer,
   IconButton,
   List,
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  Stack,
   Toolbar,
   Tooltip,
   Typography,
@@ -23,37 +21,41 @@ import SecurityOutlinedIcon from "@mui/icons-material/SecurityOutlined";
 import AppsOutlinedIcon from "@mui/icons-material/AppsOutlined";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import Home from "./pages/home";
 import UserManagement from "./pages/usermanagement";
 import RoleManagement from "./pages/rolemanagement";
 import AppManagement from "./pages/appmanagement";
-import MyApps from "./pages/myapps";
 import { useSnackbar } from "../snackbar";
 import API from "../../constants";
+import Footer from "../../../components/Footer";
+import { colors, fonts } from "../../../theme/tokens";
+
+const HEADER_HEIGHT = 56;
 
 const AppLayout = ({ currentUser }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [selectedSection, setSelectedSection] = useState("");
   const navigate = useNavigate();
   const showSnackbar = useSnackbar();
-  const location = useLocation();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
-  const isAdminDashboard = location.pathname === "/workspace/admin";
 
   const role = currentUser?.roleId;
+  const isSuperiorAdmin = Boolean(
+    currentUser?.isProtectedAdmin ||
+      String(role?.roleName || "").trim().toLowerCase() ===
+        "superior administrator"
+  );
   const menuItems = useMemo(() => {
     const permissions = role?.permissions || {};
     const items = [];
 
-    if (permissions.view_personal_details) {
-      items.push({
-        label: "Overview",
-        icon: <HomeOutlinedIcon />,
-        component: <Home role={role} editable={permissions.edit} />,
-      });
-    }
+    items.push({
+      label: "Overview",
+      icon: <HomeOutlinedIcon />,
+      component: <Home role={role} editable={permissions.edit} />,
+    });
     if (permissions.view_all_users) {
       items.push({
         label: "User management",
@@ -61,7 +63,7 @@ const AppLayout = ({ currentUser }) => {
         component: <UserManagement />,
       });
     }
-    if (permissions.role_management) {
+    if (isSuperiorAdmin && permissions.role_management) {
       items.push({
         label: "Roles & permissions",
         icon: <SecurityOutlinedIcon />,
@@ -74,13 +76,8 @@ const AppLayout = ({ currentUser }) => {
       });
     }
     // Access Requests is currently unused; restore its menu item when enabled.
-    items.push({
-      label: "My apps",
-      icon: <AppsOutlinedIcon />,
-      component: <MyApps />,
-    });
     return items;
-  }, [role]);
+  }, [isSuperiorAdmin, role]);
 
   useEffect(() => {
     if (!menuItems.some((item) => item.label === selectedSection)) {
@@ -118,34 +115,6 @@ const AppLayout = ({ currentUser }) => {
 
   const drawer = (
     <Box className="workspace-drawer-content">
-      <Box className="workspace-drawer-heading" sx={{ pb: 1 }}>
-        <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
-          <Box
-            sx={{
-              width: 8,
-              height: 8,
-              borderRadius: "50%",
-              bgcolor: "#00b4d8",
-              boxShadow: "0 0 10px #00b4d8",
-            }}
-          />
-          <Typography
-            variant="overline"
-            sx={{
-              letterSpacing: "0.15em",
-              fontWeight: 800,
-              color: "#0076a8",
-              fontSize: "0.68rem",
-            }}
-          >
-            SIMULATION SUITE
-          </Typography>
-        </Stack>
-        <Typography variant="h6" fontWeight={800} sx={{ letterSpacing: "-0.01em", color: "#0f172a" }}>
-          {isAdminDashboard ? "Admin Command" : "Team Platform"}
-        </Typography>
-      </Box>
-      <Divider sx={{ borderColor: "#f1f5f9" }} />
       <List className="workspace-nav-list" aria-label="Workspace sections" sx={{ py: 1.5 }}>
         {menuItems.map((item) => (
           <ListItemButton
@@ -158,8 +127,8 @@ const AppLayout = ({ currentUser }) => {
             <ListItemText
               primary={item.label}
               primaryTypographyProps={{
-                fontSize: "0.92rem",
-                fontWeight: selectedSection === item.label ? 700 : 500,
+                fontSize: "0.98rem",
+                fontWeight: selectedSection === item.label ? 600 : 500,
               }}
             />
           </ListItemButton>
@@ -168,8 +137,8 @@ const AppLayout = ({ currentUser }) => {
       <Box
         className="workspace-drawer-footer"
         sx={{
-          bgcolor: "#f8fafc",
-          borderTop: "1px solid #e2e8f0",
+          bgcolor: "#f8fafb",
+          borderTop: `1px solid ${colors.borderStrong}`,
           p: 2,
         }}
       >
@@ -179,41 +148,71 @@ const AppLayout = ({ currentUser }) => {
 
   return (
     <Box className="workspace-dashboard">
-      <AppBar position="fixed" className="workspace-appbar">
-        <Toolbar className="workspace-toolbar" sx={{ minHeight: "68px !important" }}>
+      <AppBar
+        position="fixed"
+        elevation={0}
+        className="workspace-appbar"
+        sx={{
+          color: colors.ink,
+          fontFamily: fonts.sans,
+          bgcolor: "rgba(255,255,255,0.78)",
+          backgroundImage:
+            "linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.18) 100%)",
+          backdropFilter: "blur(28px) saturate(1.45)",
+          WebkitBackdropFilter: "blur(28px) saturate(1.45)",
+          borderBottom: `1px solid ${colors.borderStrong}`,
+          boxShadow: "0 1px 0 rgba(255,255,255,0.35) inset",
+          "& .MuiTypography-root, & .MuiButton-root, & .MuiIconButton-root": {
+            fontFamily: fonts.sans,
+          },
+        }}
+      >
+        <Toolbar
+          className="workspace-toolbar"
+          sx={{
+            minHeight: { xs: HEADER_HEIGHT, sm: HEADER_HEIGHT },
+            height: HEADER_HEIGHT,
+            px: { xs: 1.5, sm: 2.5 },
+          }}
+        >
           {isMobile && (
             <IconButton
               color="inherit"
               edge="start"
               onClick={() => setMobileOpen(true)}
               aria-label="Open workspace navigation"
-              sx={{ mr: 1 }}
+              sx={{ mr: 1, color: colors.ink }}
             >
               <MenuRoundedIcon />
             </IconButton>
           )}
-          <Box className="workspace-brand" sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+          <Box className="workspace-brand" sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <Box
               component="img"
-              src="/images/simutopia-mark.png"
+              src="/images/logoSFullRes.png"
               alt=""
               sx={{
-                width: 28,
-                height: 38,
-                filter: "drop-shadow(0 0 8px rgba(0, 180, 216, 0.4))",
+                height: 40,
+                width: { xs: 18, sm: 22 },
+                objectFit: "contain",
               }}
             />
             <Typography
               component="span"
               sx={{
-                fontWeight: 800,
-                letterSpacing: "0.08em",
-                background: "linear-gradient(90deg, #ffffff 0%, #00b4d8 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
+                fontFamily: fonts.sans,
+                fontSize: { xs: "1.25rem", sm: "1.65rem" },
+                fontWeight: 300,
+                letterSpacing: "0.04em",
+                whiteSpace: "nowrap",
+                color: colors.logoWordmark,
+                lineHeight: 1,
               }}
             >
-              SIMUTOPIA
+              <Box component="strong" sx={{ fontWeight: 700, color: "inherit" }}>
+                SIM
+              </Box>
+              UTOPIA
             </Typography>
           </Box>
 
@@ -226,31 +225,31 @@ const AppLayout = ({ currentUser }) => {
                 sx={{
                   display: "flex",
                   alignItems: "center",
-                  gap: 1.5,
+                  gap: 1.25,
                   px: 1.5,
-                  py: 0.5,
-                  borderRadius: 2,
-                  bgcolor: "rgba(255, 255, 255, 0.06)",
-                  border: "1px solid rgba(255, 255, 255, 0.12)",
+                  py: 0.4,
+                  borderRadius: 1.25,
+                  bgcolor: "rgba(43, 46, 50, 0.04)",
+                  border: `1px solid ${colors.borderStrong}`,
                 }}
               >
                 <Avatar
                   sx={{
-                    width: 32,
-                    height: 32,
-                    background: "linear-gradient(135deg, #0076a8 0%, #6366f1 100%)",
+                    width: 28,
+                    height: 28,
+                    background: `linear-gradient(135deg, ${colors.accentBlue} 0%, ${colors.logoWordmark} 100%)`,
                     fontWeight: 700,
-                    fontSize: "0.85rem",
-                    border: "1px solid rgba(255, 255, 255, 0.3)",
+                    fontSize: "0.8rem",
+                    color: colors.white,
                   }}
                 >
                   {displayName.charAt(0).toUpperCase()}
                 </Avatar>
                 <Box>
-                  <Typography variant="body2" sx={{ color: "#ffffff", fontWeight: 700, lineHeight: 1.2 }}>
+                  <Typography variant="body2" sx={{ color: colors.ink, fontWeight: 600, lineHeight: 1.2 }}>
                     {displayName}
                   </Typography>
-                  <Typography variant="caption" sx={{ color: "#94a3b8", fontSize: "0.68rem" }}>
+                  <Typography variant="caption" sx={{ color: colors.muted, fontSize: "0.68rem" }}>
                     {currentUser?.roleId?.roleName || "Member"}
                   </Typography>
                 </Box>
@@ -264,8 +263,9 @@ const AppLayout = ({ currentUser }) => {
                 onClick={handleLogout}
                 aria-label="Sign out"
                 sx={{
-                  bgcolor: "rgba(255, 255, 255, 0.08)",
-                  "&:hover": { bgcolor: "rgba(239, 68, 68, 0.2)", color: "#f87171" },
+                  color: colors.body,
+                  bgcolor: "rgba(43, 46, 50, 0.05)",
+                  "&:hover": { bgcolor: "rgba(217, 75, 66, 0.12)", color: colors.logoRed },
                   ml: 1,
                 }}
               >
@@ -299,52 +299,34 @@ const AppLayout = ({ currentUser }) => {
       </Box>
 
       <Box component="main" className="workspace-main">
-        {/* Dynamic Telemetry Heading */}
         <Box className="workspace-page-heading" sx={{ mb: 3 }}>
-          <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
-            <Typography
-              variant="overline"
-              sx={{
-                letterSpacing: "0.14em",
-                fontWeight: 800,
-                color: "#0076a8",
-                fontSize: "0.72rem",
-              }}
-            >
-              {isAdminDashboard ? "CENTRAL COMMAND // ADMIN" : "COLLABORATION ENGINE // WORKSPACE"}
-            </Typography>
-          </Stack>
-
           <Typography
             variant="h4"
             component="h1"
-            fontWeight={800}
+            fontWeight={700}
             sx={{
+              fontFamily: fonts.sans,
               letterSpacing: "-0.02em",
-              background: "linear-gradient(135deg, #0f172a 0%, #0076a8 60%, #6366f1 100%)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
+              color: colors.ink,
             }}
           >
             {currentSection?.label || "Workspace"}
           </Typography>
-          <Typography color="text.secondary" variant="body2" sx={{ mt: 0.5 }}>
-            {isAdminDashboard
-              ? "Enterprise identity, multi-tenant organizations, access rules, and simulation integrations."
-              : "Access your cloud simulators, manage assigned workspace entities, and monitor execution state."}
-          </Typography>
         </Box>
 
         {currentSection ? (
-          <Box className="workspace-content">{currentSection.component}</Box>
+          <Box className="workspace-content" sx={{ flex: 1 }}>{currentSection.component}</Box>
         ) : (
-          <Box className="workspace-empty">
+          <Box className="workspace-empty" sx={{ flex: 1 }}>
             <Typography variant="h6">No workspace sections available</Typography>
             <Typography color="text.secondary">
               Your account does not currently have access to a workspace section.
             </Typography>
           </Box>
         )}
+        <Box sx={{ mt: 4 }}>
+          <Footer />
+        </Box>
       </Box>
     </Box>
   );

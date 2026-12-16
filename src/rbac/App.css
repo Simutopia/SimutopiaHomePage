@@ -1,3 +1,23 @@
+:root {
+  --sim-font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --sim-font-accent: "Audiowide", "IBM Plex Sans", sans-serif;
+  --sim-white: #ffffff;
+  --sim-ink: #2b2e32;
+  --sim-body: #4a4e53;
+  --sim-muted: #6a6e73;
+  --sim-soft: #7a7e83;
+  --sim-border: #eceeef;
+  --sim-border-strong: #d5d8db;
+  --sim-border-card: #d0d3d6;
+  --sim-dark: #212529;
+  --sim-dark-mid: #2f3338;
+  --sim-accent: #5fa84a;
+  --sim-accent-blue: #2e6f96;
+  --sim-logo-wordmark: #1c5e8b;
+  --sim-logo-red: #d94b42;
+  --sim-logo-yellow: #d4a01e;
+}
+
 html,
 body,
 #root {
@@ -7,13 +27,15 @@ body,
 
 body {
   min-width: 320px;
-  font-family: "Nunito", "Segoe UI", "Roboto", sans-serif;
+  font-family: var(--sim-font-sans);
+  color: var(--sim-ink);
+  line-height: 1.5;
 }
 
-.MuiTypography-root,
-.MuiButton-root,
-.MuiInputBase-root {
-  font-family: Arial, "Helvetica Neue", sans-serif !important;
+.workspace-theme .MuiTypography-root,
+.workspace-theme .MuiButton-root,
+.workspace-theme .MuiInputBase-root {
+  font-family: var(--sim-font-sans);
 }
 
 .route-loader {
@@ -26,7 +48,11 @@ body {
   min-height: 100vh;
   overflow: hidden;
   position: relative;
-  background: #fff;
+  color: var(--sim-ink);
+  background:
+    radial-gradient(ellipse 75% 55% at 8% 0%, rgba(95, 168, 74, 0.07), transparent 58%),
+    radial-gradient(ellipse 65% 50% at 96% 100%, rgba(46, 111, 150, 0.05), transparent 55%),
+    var(--sim-white);
 }
 
 .landing-page > .MuiAppBar-root,
@@ -42,8 +68,8 @@ body {
 }
 
 .simutopia-navbar {
-  color: #fff !important;
-  background: #18374a !important;
+  color: var(--sim-white) !important;
+  background: var(--sim-dark) !important;
 }
 
 .simutopia-navbar::after {
@@ -55,10 +81,10 @@ body {
   content: "";
   background: linear-gradient(
     90deg,
-    #005789 0 25%,
-    #ee3525 25% 50%,
-    #ffc527 50% 75%,
-    #6ebe44 75% 100%
+    var(--sim-accent-blue) 0 25%,
+    var(--sim-logo-red) 25% 50%,
+    var(--sim-logo-yellow) 50% 75%,
+    var(--sim-accent) 75% 100%
   );
 }
 
@@ -67,7 +93,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #fff !important;
+  color: var(--sim-white) !important;
   text-decoration: none;
 }
 
@@ -97,28 +123,28 @@ body {
 }
 
 .landing-nav-link:hover {
-  color: #dceef5 !important;
+  color: var(--sim-white) !important;
   background: rgba(255, 255, 255, 0.08) !important;
 }
 
 .highlight-icon {
   display: grid;
   place-items: center;
-  color: #fff;
-  background: #0076a8;
-  box-shadow: 0 10px 24px rgba(0, 118, 168, 0.2);
+  color: var(--sim-white);
+  background: var(--sim-accent-blue);
+  box-shadow: 0 10px 24px rgba(46, 111, 150, 0.2);
 }
 
 .top-signin {
   border-radius: 7px !important;
   padding: 10px 20px !important;
-  color: #212529 !important;
-  background: #fff !important;
+  color: var(--sim-dark) !important;
+  background: var(--sim-white) !important;
   box-shadow: none !important;
 }
 
 .top-signin:hover {
-  background: #dceef5 !important;
+  background: #eaf2f6 !important;
 }
 
 .landing-orb {
@@ -135,7 +161,7 @@ body {
   height: 460px;
   top: 100px;
   right: -170px;
-  background: radial-gradient(circle, rgba(0, 87, 137, 0.1), transparent 68%);
+  background: radial-gradient(circle, rgba(46, 111, 150, 0.1), transparent 68%);
 }
 
 .landing-orb-two {
@@ -143,7 +169,7 @@ body {
   height: 400px;
   top: 550px;
   left: -230px;
-  background: radial-gradient(circle, rgba(110, 190, 68, 0.12), transparent 70%);
+  background: radial-gradient(circle, rgba(95, 168, 74, 0.12), transparent 70%);
   animation-delay: -4s;
 }
 
@@ -177,9 +203,9 @@ body {
 
 .hero-badge {
   margin-bottom: 24px;
-  border-color: rgba(0, 118, 168, 0.3) !important;
-  color: #0076a8 !important;
-  background: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(46, 111, 150, 0.3) !important;
+  color: var(--sim-accent-blue) !important;
+  background: rgba(255, 255, 255, 0.9) !important;
   font-size: 0.68rem !important;
   font-weight: 800 !important;
   letter-spacing: 0.09em !important;
@@ -190,9 +216,9 @@ body {
   height: 158px;
   margin-bottom: 22px;
   overflow: hidden;
-  border: 1px solid rgba(33, 37, 41, 0.1);
+  border: 1px solid var(--sim-border-card);
   border-radius: 5px;
-  background: #fff;
+  background: var(--sim-white);
   box-shadow: 0 12px 32px rgba(33, 37, 41, 0.08);
 }
 
@@ -206,6 +232,7 @@ body {
 .hero-title {
   margin: 0;
   max-width: 620px;
+  color: var(--sim-ink);
   font-size: clamp(1.05rem, 2vw, 1.42rem) !important;
   line-height: 1.4 !important;
   font-weight: 400 !important;
@@ -214,7 +241,7 @@ body {
 
 .hero-title-accent {
   display: block;
-  color: #0076a8;
+  color: var(--sim-logo-wordmark);
   font-weight: 800;
 }
 
@@ -223,23 +250,23 @@ body {
   margin-top: 24px !important;
   font-size: 1.12rem !important;
   line-height: 1.75 !important;
-  color: rgba(90, 94, 112, 0.92);
+  color: var(--sim-body);
 }
 
 .hero-cta {
   min-height: 54px;
   padding: 0 24px !important;
   border-radius: 7px !important;
-  color: #fff !important;
-  background: #0076a8 !important;
-  box-shadow: 0 12px 28px rgba(0, 118, 168, 0.22) !important;
+  color: var(--sim-white) !important;
+  background: var(--sim-accent-blue) !important;
+  box-shadow: 0 12px 28px rgba(46, 111, 150, 0.22) !important;
   transition: transform 180ms ease, box-shadow 180ms ease !important;
 }
 
 .hero-cta:hover {
   transform: translateY(-3px);
-  background: #005a84 !important;
-  box-shadow: 0 16px 34px rgba(0, 90, 132, 0.3) !important;
+  background: var(--sim-logo-wordmark) !important;
+  box-shadow: 0 16px 34px rgba(28, 94, 139, 0.3) !important;
 }
 
 .trust-dot,
@@ -247,8 +274,8 @@ body {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #6ebe44;
-  box-shadow: 0 0 0 4px rgba(110, 190, 68, 0.15);
+  background: var(--sim-accent);
+  box-shadow: 0 0 0 4px rgba(95, 168, 74, 0.16);
 }
 
 .hero-stats {
@@ -289,7 +316,7 @@ body {
   z-index: 1;
   width: min(100%, 470px);
   overflow: visible;
-  border-radius: 24px !important;
+  border-radius: 8px !important;
   box-shadow: 0 28px 80px rgba(32, 37, 72, 0.15) !important;
   animation: card-float 6s ease-in-out infinite;
 }
@@ -304,8 +331,8 @@ body {
   gap: 8px;
   padding: 7px 12px;
   border-radius: 999px;
-  color: #326b31;
-  background: rgba(110, 190, 68, 0.16);
+  color: #2e5d24;
+  background: rgba(95, 168, 74, 0.14);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -330,7 +357,7 @@ body {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: conic-gradient(#0076a8 0 58%, #e19a00 58% 81%, #dceef5 81% 100%);
+  background: conic-gradient(var(--sim-accent-blue) 0 58%, var(--sim-logo-yellow) 58% 81%, #e5eef3 81% 100%);
   transform: rotate(-35deg);
 }
 
@@ -342,7 +369,7 @@ body {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #fff;
+  background: var(--sim-white);
   transform: rotate(35deg);
 }
 
@@ -358,8 +385,8 @@ body {
   gap: 10px;
   padding: 13px 15px;
   border-radius: 12px;
-  color: #326b31;
-  background: rgba(110, 190, 68, 0.12);
+  color: #2e5d24;
+  background: rgba(95, 168, 74, 0.12);
 }
 
 .floating-role-card {
@@ -367,8 +394,8 @@ body {
   z-index: 2;
   right: -14px;
   bottom: 24px;
-  border-radius: 16px !important;
-  box-shadow: 0 18px 48px rgba(32, 37, 72, 0.16) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 18px 48px rgba(33, 37, 41, 0.14) !important;
   animation: card-float 5s 800ms ease-in-out infinite;
 }
 
@@ -382,21 +409,21 @@ body {
   display: grid;
   place-items: center;
   border-radius: 13px;
-  color: #006a97;
-  background: #dceef5;
+  color: var(--sim-logo-wordmark);
+  background: #e6f0f5;
   font-weight: 800;
 }
 
 .verified-small {
-  color: #6ebe44;
+  color: var(--sim-accent);
   margin-left: 8px;
 }
 
 .highlights-section {
   padding: 32px 28px 36px;
   margin-bottom: 34px;
-  color: #fff;
-  background: #18374a;
+  color: var(--sim-white);
+  background: var(--sim-dark);
 }
 
 .highlight-grid {
@@ -407,8 +434,8 @@ body {
 
 .highlight-card {
   border-radius: 5px !important;
-  color: #212529 !important;
-  background: #dceef5 !important;
+  color: var(--sim-ink) !important;
+  background: #f5f8fa !important;
   transition: transform 200ms ease, box-shadow 200ms ease !important;
   animation: fade-up 550ms ease-out both;
   animation-delay: var(--card-delay);
@@ -428,15 +455,15 @@ body {
 }
 
 .highlights-section .highlights-heading .MuiTypography-h4 {
-  color: #fff;
+  color: var(--sim-white);
 }
 
 .highlights-section .highlights-heading .MuiTypography-colorPrimary {
-  color: #dceef5;
+  color: #8fc98c;
 }
 
 .highlights-section .highlight-card .MuiTypography-colorTextSecondary {
-  color: rgba(33, 37, 41, 0.82) !important;
+  color: var(--sim-body) !important;
 }
 
 .highlight-card .MuiCardContent-root {
@@ -448,7 +475,7 @@ body {
   height: 46px;
   margin-bottom: 20px;
   border-radius: 8px;
-  background: #0076a8;
+  background: var(--sim-accent-blue);
 }
 
 .landing-footer {
@@ -463,7 +490,7 @@ body {
 .signin-page {
   min-height: 100vh;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   background-color: #fff;
   background-image: url("../../public/images/simutopia-engineering-background.png");
   background-position: center;
@@ -482,11 +509,16 @@ body {
 .signin-container {
   position: relative;
   z-index: 1;
-  padding-top: 96px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 32px;
   padding-bottom: 48px;
 }
 
 .signin-card {
+  width: 100%;
   max-width: 470px;
   margin: 0 auto;
   padding: clamp(24px, 6vw, 48px);
@@ -500,12 +532,6 @@ body {
 
 .signin-page > .MuiAppBar-root {
   z-index: 2;
-  color: #fff;
-  background: #212529;
-}
-
-.signin-page > .MuiAppBar-root .MuiToolbar-root {
-  min-height: 80px;
 }
 
 .signin-brand {
@@ -543,25 +569,22 @@ body {
 .signin-submit {
   min-height: 52px;
   border-radius: 6px !important;
-  background: #0076a8 !important;
+  background: var(--sim-accent-blue) !important;
 }
 
 .workspace-dashboard {
   min-height: 100vh;
-  color: #202b33;
-  background: #f3f6f8;
+  color: var(--sim-ink);
+  background: var(--sim-white);
 }
 
 .workspace-appbar {
   z-index: 1201 !important;
-  color: #fff !important;
-  background: #18374a !important;
-  border-bottom: 3px solid #0076a8;
 }
 
 .workspace-toolbar {
-  min-height: 68px !important;
-  gap: 18px;
+  min-height: 56px !important;
+  gap: 16px;
 }
 
 .workspace-brand {
@@ -572,22 +595,21 @@ body {
 }
 
 .workspace-brand img {
-  width: 25px;
-  height: 36px;
+  width: 22px;
+  height: 40px;
   object-fit: contain;
 }
 
 .workspace-brand .MuiTypography-root {
-  color: #fff;
-  font-size: 1.15rem;
-  font-weight: 400;
-  letter-spacing: 0.06em;
+  color: var(--sim-logo-wordmark);
+  font-weight: 300;
+  letter-spacing: 0.04em;
 }
 
 .workspace-toolbar-divider {
   width: 1px;
-  height: 28px;
-  background: rgba(255, 255, 255, 0.28);
+  height: 24px;
+  background: rgba(43, 46, 50, 0.16);
 }
 
 .workspace-toolbar-title {
@@ -614,8 +636,8 @@ body {
 .workspace-user-avatar {
   width: 32px !important;
   height: 32px !important;
-  color: #18374a !important;
-  background: #e4f2f8 !important;
+  color: var(--sim-logo-wordmark) !important;
+  background: #e6f0f5 !important;
   font-size: 0.9rem !important;
 }
 
@@ -634,8 +656,8 @@ body {
 }
 
 .workspace-permanent-drawer .MuiDrawer-paper {
-  top: 68px;
-  height: calc(100% - 68px);
+  top: 56px;
+  height: calc(100% - 56px);
 }
 
 .workspace-drawer-heading {
@@ -644,7 +666,7 @@ body {
 
 .workspace-drawer-heading .MuiTypography-overline,
 .workspace-page-heading .MuiTypography-overline {
-  color: #0076a8;
+  color: var(--sim-accent-blue);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -663,7 +685,7 @@ body {
   min-height: 46px;
   margin-bottom: 5px !important;
   border-radius: 6px !important;
-  color: #43545e !important;
+  color: var(--sim-body) !important;
 }
 
 .workspace-nav-item .MuiListItemIcon-root {
@@ -672,13 +694,13 @@ body {
 }
 
 .workspace-nav-item.Mui-selected {
-  color: #006a97 !important;
-  background: #e7f3f8 !important;
+  color: var(--sim-logo-wordmark) !important;
+  background: rgba(46, 111, 150, 0.1) !important;
   font-weight: 700;
 }
 
 .workspace-nav-item.Mui-selected .MuiListItemIcon-root {
-  color: #0076a8;
+  color: var(--sim-accent-blue);
 }
 
 .workspace-drawer-footer {
@@ -687,8 +709,8 @@ body {
   bottom: 0;
   left: 0;
   padding: 18px 22px;
-  color: #82919a;
-  border-top: 1px solid #e5ecef;
+  color: var(--sim-soft);
+  border-top: 1px solid var(--sim-border);
 }
 
 .workspace-main {
@@ -696,7 +718,9 @@ body {
   min-width: 0;
   min-height: 100vh;
   margin-left: 256px;
-  padding: 98px clamp(20px, 3.2vw, 48px) 48px;
+  padding: 84px clamp(20px, 3.2vw, 48px) 24px;
+  display: flex;
+  flex-direction: column;
 }
 
 .workspace-page-heading {
@@ -705,7 +729,7 @@ body {
 
 .workspace-page-heading .MuiTypography-h4 {
   margin: 4px 0 6px;
-  font-size: clamp(1.7rem, 3vw, 2.15rem);
+  font-size: clamp(1.35rem, 2vw, 1.5rem);
 }
 
 .workspace-content,
@@ -729,9 +753,9 @@ body {
   align-items: center;
   justify-content: center;
   gap: 14px;
-  border: 1px solid #d7e1e6;
+  border: 1px solid var(--sim-border-card);
   border-radius: 8px;
-  background: #fff;
+  background: var(--sim-white);
 }
 
 .workspace-content > .MuiContainer-root > .MuiToolbar-root,
@@ -751,7 +775,7 @@ body {
 }
 
 .workspace-dashboard .MuiPaper-root {
-  border-color: #d7e1e6;
+  border-color: var(--sim-border-card);
   border-radius: 8px;
 }
 
@@ -760,16 +784,16 @@ body {
 }
 
 .workspace-dashboard .MuiTableRow-root:hover {
-  background-color: rgba(0, 118, 168, 0.045);
+  background-color: rgba(46, 111, 150, 0.045);
 }
 
 .workspace-dashboard .MuiTabs-indicator {
   height: 3px;
-  background-color: #0076a8;
+  background-color: var(--sim-accent-blue);
 }
 
 .workspace-dashboard .MuiTab-root.Mui-selected {
-  color: #006b97;
+  color: var(--sim-logo-wordmark);
   font-weight: 700;
 }
 
@@ -778,23 +802,26 @@ body {
 }
 
 .signin-page {
-  background-image: linear-gradient(rgba(242, 247, 250, 0.88), rgba(242, 247, 250, 0.88)),
+  background-image:
+    radial-gradient(ellipse 75% 55% at 8% 0%, rgba(95, 168, 74, 0.07), transparent 58%),
+    radial-gradient(ellipse 65% 50% at 96% 100%, rgba(46, 111, 150, 0.06), transparent 55%),
+    linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.9)),
     url("../../public/images/simutopia-engineering-background.png");
 }
 
 .signin-card {
-  border-top: 4px solid #0076a8;
+  border-top: 4px solid var(--sim-accent-blue);
   border-radius: 8px !important;
-  box-shadow: 0 14px 40px rgba(25, 55, 74, 0.12) !important;
+  box-shadow: 0 14px 40px rgba(33, 37, 41, 0.1) !important;
 }
 
 .signin-submit {
   min-height: 48px;
-  background: #0076a8 !important;
+  background: var(--sim-accent-blue) !important;
 }
 
 .signin-submit:hover {
-  background: #005a84 !important;
+  background: var(--sim-logo-wordmark) !important;
 }
 
 @keyframes fade-up {
@@ -1027,36 +1054,24 @@ body {
   }
 }
 
-/* Futuristic background with cyber blueprint matrix */
+/* Homepage-aligned light engineering atmosphere */
 .workspace-dashboard {
   min-height: 100vh;
-  color: #0f172a;
-  background-color: #f8fafc;
-  background-image: 
-    radial-gradient(rgba(0, 118, 168, 0.09) 1.2px, transparent 1.2px),
-    radial-gradient(circle at 10% 20%, rgba(0, 180, 216, 0.06) 0%, transparent 40%),
-    radial-gradient(circle at 90% 80%, rgba(99, 102, 241, 0.06) 0%, transparent 45%);
-  background-size: 26px 26px, 100% 100%, 100% 100%;
+  color: var(--sim-ink);
+  background-color: var(--sim-white);
+  background-image:
+    linear-gradient(rgba(43, 46, 50, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(43, 46, 50, 0.03) 1px, transparent 1px),
+    radial-gradient(ellipse 75% 55% at 8% 0%, rgba(95, 168, 74, 0.07), transparent 58%),
+    radial-gradient(ellipse 65% 50% at 96% 100%, rgba(46, 111, 150, 0.06), transparent 55%);
+  background-size: 48px 48px, 48px 48px, 100% 100%, 100% 100%;
   background-attachment: fixed;
 }
 
-/* Sleek Cyber Navigation AppBar */
+/* Simutopia Navigation AppBar (matches Header.js 56px frosted bar) */
 .workspace-appbar {
-  background: rgba(15, 23, 42, 0.95) !important;
-  backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(0, 180, 216, 0.25) !important;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2) !important;
-}
-
-.workspace-appbar::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, #00b4d8 0%, #6366f1 50%, #10b981 100%);
-  opacity: 0.9;
+  z-index: 1201 !important;
+  color: var(--sim-ink) !important;
 }
 
 /* Beacon dot */
@@ -1064,37 +1079,36 @@ body {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: #10b981;
+  background-color: var(--sim-accent);
   animation: sim-pulse-beacon 2s infinite;
   display: inline-block;
 }
 
-/* Glassmorphism interactive cards */
+/* Interactive cards */
 .sim-glass-card {
-  background: rgba(255, 255, 255, 0.94) !important;
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(226, 232, 240, 0.9) !important;
-  border-radius: 16px !important;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05) !important;
-  animation: sim-fade-in-up 0.4s ease-out both;
+  background: var(--sim-white) !important;
+  border: 1px solid var(--sim-border-card) !important;
+  border-radius: 8px !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+  box-shadow: 0 2px 10px rgba(33, 37, 41, 0.04) !important;
+  animation: sim-fade-in-up 0.3s ease-out both;
 }
 
 .sim-glass-card:hover {
-  transform: translateY(-4px) !important;
-  box-shadow: 0 16px 36px -8px rgba(0, 118, 168, 0.2), 0 0 0 1px rgba(0, 180, 216, 0.4) !important;
+  border-color: rgba(46, 111, 150, 0.35) !important;
+  box-shadow: 0 10px 24px -6px rgba(46, 111, 150, 0.12) !important;
 }
 
-/* High-tech Sidebar Drawer */
+/* Sidebar Drawer */
 .workspace-permanent-drawer .MuiDrawer-paper {
-  background: rgba(255, 255, 255, 0.96) !important;
+  background: rgba(255, 255, 255, 0.97) !important;
   backdrop-filter: blur(20px);
-  border-right: 1px solid rgba(226, 232, 240, 0.8) !important;
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.02);
+  border-right: 1px solid var(--sim-border-strong) !important;
+  box-shadow: 4px 0 24px rgba(33, 37, 41, 0.03);
 }
 
 .workspace-nav-item {
-  border-radius: 10px !important;
+  border-radius: 8px !important;
   margin: 4px 10px !important;
   padding: 10px 14px !important;
   transition: all 0.2s ease !important;
@@ -1102,76 +1116,62 @@ body {
 }
 
 .workspace-nav-item:hover {
-  background: rgba(0, 118, 168, 0.06) !important;
+  background: rgba(46, 111, 150, 0.06) !important;
   transform: translateX(3px);
 }
 
 .workspace-nav-item.Mui-selected {
-  background: linear-gradient(135deg, rgba(0, 118, 168, 0.12) 0%, rgba(99, 102, 241, 0.08) 100%) !important;
-  color: #0076a8 !important;
+  background: rgba(46, 111, 150, 0.08) !important;
+  color: var(--sim-logo-wordmark) !important;
   font-weight: 700 !important;
-  border-left: 3px solid #0076a8;
-  box-shadow: 0 2px 10px rgba(0, 118, 168, 0.08);
+  border-left: 3px solid var(--sim-accent-blue);
 }
 
 /* Telemetry stat chip */
 .sim-telemetry-chip {
-  font-family: "JetBrains Mono", "SF Mono", "Consolas", monospace !important;
-  font-size: 0.72rem !important;
-  letter-spacing: 0.05em;
+  font-family: var(--sim-font-sans) !important;
+  font-size: 0.75rem !important;
+  letter-spacing: 0.04em;
   font-weight: 600;
 }
 
-/* Futuristic Cluster & Matrix Cards */
+/* Matrix & Cluster Panels */
 .sim-matrix-panel {
   position: relative;
-  background: rgba(255, 255, 255, 0.92) !important;
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 180, 216, 0.22) !important;
-  border-radius: 16px !important;
+  background: var(--sim-white) !important;
+  border: 1px solid var(--sim-border-card) !important;
+  border-radius: 8px !important;
   overflow: hidden;
-  box-shadow: 0 8px 32px -4px rgba(0, 118, 168, 0.08) !important;
-  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-.sim-matrix-panel::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #00b4d8 0%, #6366f1 50%, #10b981 100%);
-  opacity: 0.85;
+  box-shadow: 0 2px 10px rgba(33, 37, 41, 0.04) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
 }
 
 .sim-matrix-panel:hover {
-  border-color: rgba(0, 180, 216, 0.45) !important;
-  box-shadow: 0 16px 40px -8px rgba(0, 118, 168, 0.16) !important;
-  transform: translateY(-3px);
+  border-color: rgba(46, 111, 150, 0.4) !important;
+  box-shadow: 0 10px 24px -6px rgba(46, 111, 150, 0.12) !important;
 }
 
-/* Futuristic Table Styling */
+/* Table Styling */
 .sim-table-container {
-  background: rgba(255, 255, 255, 0.94) !important;
+  background: rgba(255, 255, 255, 0.96) !important;
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(226, 232, 240, 0.9) !important;
-  border-radius: 14px !important;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04) !important;
+  border: 1px solid var(--sim-border-card) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 18px -2px rgba(33, 37, 41, 0.04) !important;
   overflow: hidden;
 }
 
 .sim-table-head {
-  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%) !important;
-  border-bottom: 2px solid rgba(0, 118, 168, 0.15) !important;
+  background: linear-gradient(180deg, #f8fafb 0%, #f1f4f6 100%) !important;
+  border-bottom: 2px solid rgba(46, 111, 150, 0.18) !important;
 }
 
 .sim-table-head th {
-  font-family: "JetBrains Mono", "SF Mono", "Consolas", monospace !important;
+  font-family: var(--sim-font-sans) !important;
   font-size: 0.75rem !important;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #334155 !important;
+  color: var(--sim-ink) !important;
   font-weight: 700 !important;
   padding: 12px 16px !important;
 }
@@ -1181,38 +1181,38 @@ body {
 }
 
 .sim-table-row:hover {
-  background-color: rgba(0, 180, 216, 0.04) !important;
-  box-shadow: inset 3px 0 0 #00b4d8;
+  background-color: rgba(46, 111, 150, 0.04) !important;
+  box-shadow: inset 3px 0 0 var(--sim-accent-blue);
 }
 
-/* Simulation Status Badges */
+/* Status Badges */
 .sim-badge-active {
-  background: rgba(16, 185, 129, 0.1) !important;
-  color: #065f46 !important;
-  border: 1px solid rgba(16, 185, 129, 0.3) !important;
+  background: rgba(95, 168, 74, 0.12) !important;
+  color: #2e5d24 !important;
+  border: 1px solid rgba(95, 168, 74, 0.35) !important;
   font-weight: 600 !important;
   font-size: 0.75rem !important;
 }
 
 .sim-badge-inactive {
-  background: rgba(239, 68, 68, 0.08) !important;
-  color: #991b1b !important;
-  border: 1px solid rgba(239, 68, 68, 0.25) !important;
+  background: rgba(217, 75, 66, 0.1) !important;
+  color: #9b2c25 !important;
+  border: 1px solid rgba(217, 75, 66, 0.3) !important;
   font-weight: 600 !important;
   font-size: 0.75rem !important;
 }
 
 .sim-badge-admin {
-  background: linear-gradient(135deg, rgba(0, 118, 168, 0.15) 0%, rgba(99, 102, 241, 0.15) 100%) !important;
-  color: #005a84 !important;
-  border: 1px solid rgba(0, 180, 216, 0.4) !important;
+  background: linear-gradient(135deg, rgba(46, 111, 150, 0.14) 0%, rgba(28, 94, 139, 0.12) 100%) !important;
+  color: var(--sim-logo-wordmark) !important;
+  border: 1px solid rgba(46, 111, 150, 0.38) !important;
   font-weight: 700 !important;
   font-size: 0.7rem !important;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
-/* Futuristic Neon Button Hover */
+/* Button Hover */
 .sim-btn-glow {
   position: relative;
   overflow: hidden;
@@ -1220,15 +1220,15 @@ body {
 }
 
 .sim-btn-glow:hover {
-  box-shadow: 0 0 16px rgba(0, 180, 216, 0.45) !important;
+  box-shadow: 0 4px 16px rgba(46, 111, 150, 0.32) !important;
   transform: translateY(-1px);
 }
 
-/* Futuristic Dialog */
+/* Dialog */
 .sim-dialog-paper {
   background: rgba(255, 255, 255, 0.98) !important;
   backdrop-filter: blur(24px) !important;
-  border: 1px solid rgba(0, 180, 216, 0.3) !important;
-  border-radius: 20px !important;
-  box-shadow: 0 24px 64px -12px rgba(15, 23, 42, 0.25) !important;
+  border: 1px solid var(--sim-border-card) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 24px 64px -12px rgba(33, 37, 41, 0.2) !important;
 }

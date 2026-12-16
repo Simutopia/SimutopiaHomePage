@@ -37,17 +37,16 @@ import VpnKeyRoundedIcon from "@mui/icons-material/VpnKeyRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import API from "../../../constants";
 import { useSnackbar } from "../../snackbar";
+import { colors } from "../../../../theme/tokens";
 
-// Vibrant gradient palette for app icons
+// Brand-aligned gradient palette for app icons
 const APP_GRADIENTS = [
-  "linear-gradient(135deg, #0076a8 0%, #00b4d8 100%)",
-  "linear-gradient(135deg, #6366f1 0%, #a855f7 100%)",
-  "linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%)",
-  "linear-gradient(135deg, #059669 0%, #10b981 100%)",
-  "linear-gradient(135deg, #d97706 0%, #f59e0b 100%)",
-  "linear-gradient(135deg, #e11d48 0%, #fb7185 100%)",
-  "linear-gradient(135deg, #4f46e5 0%, #818cf8 100%)",
-  "linear-gradient(135deg, #0284c7 0%, #22d3ee 100%)",
+  `linear-gradient(135deg, ${colors.accentBlue} 0%, ${colors.logoWordmark} 100%)`,
+  `linear-gradient(135deg, ${colors.accent} 0%, #3d7a2d 100%)`,
+  `linear-gradient(135deg, ${colors.logoWordmark} 0%, #3b82a6 100%)`,
+  `linear-gradient(135deg, ${colors.logoYellow} 0%, #b58414 100%)`,
+  `linear-gradient(135deg, ${colors.logoRed} 0%, #b33830 100%)`,
+  `linear-gradient(135deg, ${colors.darkMid} 0%, ${colors.accentBlue} 100%)`,
 ];
 
 const getAppGradient = (str = "") => {
@@ -313,16 +312,15 @@ const AppManagement = () => {
         >
           <Box>
             <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 0.5 }}>
-              <span className="sim-live-beacon" />
               <Typography
                 variant="caption"
                 className="sim-telemetry-chip"
-                sx={{ color: "#0076a8", fontWeight: 700 }}
+                sx={{ color: colors.accentBlue, fontWeight: 700 }}
               >
                 SIMUTOPIA APP MESH · SECURE OAUTH2 & PKCE GATEWAY
               </Typography>
             </Stack>
-            <Typography variant="h5" fontWeight={800} color="#0f172a">
+            <Typography variant="h5" fontWeight={800} color={colors.ink}>
               App Ecosystem & Connectors
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, maxWidth: 650 }}>
@@ -342,12 +340,13 @@ const AppManagement = () => {
             onClick={() => setShowRegisterForm((prev) => !prev)}
             className="sim-btn-glow"
             sx={{
-              borderRadius: 2.5,
+              borderRadius: 1.5,
               px: 2.5,
-              py: 1.2,
-              fontWeight: 700,
-              background: "linear-gradient(135deg, #00a81c 0%, #32d800 100%)",
-              boxShadow: "0 4px 16px rgba(0, 118, 168, 0.35)",
+              py: 1,
+              fontWeight: 600,
+              bgcolor: colors.accentBlue,
+              "&:hover": { bgcolor: colors.logoWordmark },
+              boxShadow: "none",
               whiteSpace: "nowrap",
               textTransform: "none",
             }}
@@ -415,8 +414,8 @@ const AppManagement = () => {
             p: 3,
             mb: 3,
             borderRadius: 3,
-            border: "1px solid #00a832",
-            boxShadow: "0 8px 24px rgba(0, 118, 168, 0.08)",
+            border: `1px solid ${colors.accentBlue}`,
+            boxShadow: "0 8px 24px rgba(46, 111, 150, 0.08)",
           }}
         >
           <Typography variant="h6" fontWeight={700} gutterBottom color="primary">

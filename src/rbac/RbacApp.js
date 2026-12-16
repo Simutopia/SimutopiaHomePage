@@ -18,6 +18,7 @@ import { SnackbarProvider } from "./components/snackbar";
 import MainPage from "./components/dashboard/mainpage";
 import { PopperProvider } from "./components/poppercontext";
 import API from "./constants";
+import { colors, fonts } from "../theme/tokens";
 import "./App.css";
 
 function RequireSession({ children, adminOnly = false }) {
@@ -130,25 +131,31 @@ function RbacApp() {
       createTheme({
         palette: {
           mode: "light",
-          primary: { main: "#0076a8" },
-          secondary: { main: "#e19a00" },
-          background: { default: "#f3f6f8", paper: "#ffffff" },
-          text: { primary: "#202b33", secondary: "#596a75" },
+          primary: { main: colors.accentBlue, dark: colors.logoWordmark },
+          secondary: { main: colors.accent },
+          background: { default: colors.white, paper: colors.white },
+          text: { primary: colors.ink, secondary: colors.muted },
         },
         shape: { borderRadius: 8 },
         typography: {
-          fontFamily: '"Arial", "Helvetica Neue", sans-serif',
-          h4: { fontWeight: 700, letterSpacing: "-0.025em" },
-          h5: { fontWeight: 700, letterSpacing: "-0.02em" },
-          h6: { fontWeight: 700 },
-          button: { textTransform: "none", fontWeight: 600 },
+          fontFamily: fonts.sans,
+          h4: { fontFamily: fonts.sans, fontSize: "1.5rem", fontWeight: 700, letterSpacing: "-0.02em" },
+          h5: { fontFamily: fonts.sans, fontSize: "1.25rem", fontWeight: 700, letterSpacing: "-0.015em" },
+          h6: { fontFamily: fonts.sans, fontSize: "1.12rem", fontWeight: 650, lineHeight: 1.4 },
+          subtitle1: { fontFamily: fonts.sans, fontSize: "1.05rem" },
+          subtitle2: { fontFamily: fonts.sans, fontSize: "0.95rem", fontWeight: 600 },
+          body1: { fontFamily: fonts.sans, fontSize: "0.98rem", lineHeight: 1.55 },
+          body2: { fontFamily: fonts.sans, fontSize: "0.92rem", lineHeight: 1.55 },
+          caption: { fontFamily: fonts.sans, fontSize: "0.82rem" },
+          overline: { fontFamily: fonts.sans, fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.14em" },
+          button: { fontFamily: fonts.sans, fontSize: "0.9rem", textTransform: "none", fontWeight: 600 },
         },
         components: {
           MuiAppBar: {
             styleOverrides: {
               root: {
                 backgroundImage: "none",
-                boxShadow: "0 1px 3px rgba(20, 45, 60, 0.14)",
+                boxShadow: "0 1px 3px rgba(33, 37, 41, 0.14)",
               },
             },
           },
@@ -156,18 +163,18 @@ function RbacApp() {
             styleOverrides: {
               root: {
                 backgroundImage: "none",
-                border: "1px solid #d7e1e6",
+                border: `1px solid ${colors.borderCard}`,
               },
             },
           },
           MuiCard: {
             styleOverrides: {
-              root: { boxShadow: "0 2px 8px rgba(16, 44, 60, 0.06)" },
+              root: { boxShadow: "0 2px 8px rgba(33, 37, 41, 0.06)" },
             },
           },
           MuiButton: {
             styleOverrides: {
-              root: { borderRadius: 6 },
+              root: { borderRadius: 6, fontFamily: fonts.sans },
               containedPrimary: {
                 boxShadow: "none",
                 "&:hover": { boxShadow: "none" },
@@ -177,13 +184,13 @@ function RbacApp() {
           MuiTableCell: {
             styleOverrides: {
               head: {
-                color: "#24343d",
-                backgroundColor: "#e9f1f5",
+                color: colors.ink,
+                backgroundColor: "#f4f6f8",
                 fontWeight: 700,
                 whiteSpace: "nowrap",
               },
               root: {
-                borderColor: "#e0e7eb",
+                borderColor: colors.border,
               },
             },
           },

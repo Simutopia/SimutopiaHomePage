@@ -7,6 +7,7 @@ import {
   Card,
   CardActions,
   CardContent,
+  Checkbox,
   Chip,
   Container,
   Dialog,
@@ -15,6 +16,8 @@ import {
   DialogTitle,
   Divider,
   FormControl,
+  FormControlLabel,
+  FormGroup,
   Grid,
   IconButton,
   InputAdornment,
@@ -49,19 +52,21 @@ import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import GroupsIcon from "@mui/icons-material/Groups";
 import PersonIcon from "@mui/icons-material/Person";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import AppsIcon from "@mui/icons-material/Apps";
+import KeyRoundedIcon from "@mui/icons-material/KeyRounded";
+import PhonelinkLockRoundedIcon from "@mui/icons-material/PhonelinkLockRounded";
 import API from "../../../constants";
 import { useSnackbar } from "../../snackbar";
 import { usePopper } from "../../poppercontext";
+import { colors } from "../../../../theme/tokens";
 
 const ORG_GRADIENTS = [
-  "linear-gradient(135deg, #0076a8 0%, #00b4d8 100%)",
-  "linear-gradient(135deg, #6366f1 0%, #a855f7 100%)",
-  "linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%)",
-  "linear-gradient(135deg, #059669 0%, #10b981 100%)",
-  "linear-gradient(135deg, #d97706 0%, #f59e0b 100%)",
-  "linear-gradient(135deg, #e11d48 0%, #fb7185 100%)",
-  "linear-gradient(135deg, #4f46e5 0%, #818cf8 100%)",
-  "linear-gradient(135deg, #0284c7 0%, #22d3ee 100%)",
+  `linear-gradient(135deg, ${colors.accentBlue} 0%, ${colors.logoWordmark} 100%)`,
+  `linear-gradient(135deg, ${colors.accent} 0%, #3d7a2d 100%)`,
+  `linear-gradient(135deg, ${colors.logoWordmark} 0%, #3b82a6 100%)`,
+  `linear-gradient(135deg, ${colors.logoYellow} 0%, #b58414 100%)`,
+  `linear-gradient(135deg, ${colors.logoRed} 0%, #b33830 100%)`,
+  `linear-gradient(135deg, ${colors.darkMid} 0%, ${colors.accentBlue} 100%)`,
 ];
 
 const getOrgGradient = (str = "") => {
@@ -85,6 +90,7 @@ const formatDate = (dateString) => {
 const UserTable = ({
   users: initialUsers = [],
   organizations: initialOrgs = [],
+  availableApps = [],
   data = [],
   rolesList = [],
   roleMap = {},
@@ -124,8 +130,19 @@ const UserTable = ({
   useEffect(() => {
     if (Array.isArray(initialOrgs)) {
       setOrganizations(initialOrgs);
+      setSelectedOrg((prev) => {
+        if (!prev) return null;
+        if (prev.id === "__unassigned__") return prev;
+        return initialOrgs.find((o) => String(o.id) === String(prev.id)) || prev;
+      });
     }
   }, [initialOrgs]);
+
+  const isSuperiorAdmin = Boolean(
+    currentUser?.isProtectedAdmin ||
+      String(currentUser?.roleId?.roleName || "").trim().toLowerCase() ===
+        "superior administrator"
+  );
 
   const [activeTab, setActiveTab] = useState("organizations"); // "organizations" | "allUsers"
   const [selectedOrg, setSelectedOrg] = useState(null); // active organization object or null
@@ -141,13 +158,46 @@ const UserTable = ({
   const [openAddOrgDialog, setOpenAddOrgDialog] = useState(false);
   const [newOrgName, setNewOrgName] = useState("");
   const [newOrgSubscriptionDate, setNewOrgSubscriptionDate] = useState("");
+  const [newOrgMaxUsers, setNewOrgMaxUsers] = useState("");
   const [isSubmittingOrg, setIsSubmittingOrg] = useState(false);
+
+  // Dialog: Set Organization Max Users (Superior Administrator only)
+  const [openMaxUsersDialog, setOpenMaxUsersDialog] = useState(false);
+  const [orgForMaxUsers, setOrgForMaxUsers] = useState(null);
+  const [maxUsersInput, setMaxUsersInput] = useState("");
+  const [isSavingMaxUsers, setIsSavingMaxUsers] = useState(false);
 
   // Dialog: Extend Organization Subscription
   const [openExtendOrgDialog, setOpenExtendOrgDialog] = useState(false);
   const [orgToExtend, setOrgToExtend] = useState(null);
   const [customOrgEndDate, setCustomOrgEndDate] = useState("");
   const [isSubmittingExtendOrg, setIsSubmittingExtendOrg] = useState(false);
+
+  // Dialog: Manage Organization Apps (Superior Administrator only)
+  const [openOrgAppsDialog, setOpenOrgAppsDialog] = useState(false);
+  const [orgForApps, setOrgForApps] = useState(null);
+  const [selectedOrgApps, setSelectedOrgApps] = useState([]);
+  const [orgAppLimits, setOrgAppLimits] = useState({});
+  const [orgAppSubscriptions, setOrgAppSubscriptions] = useState({});
+  const [isSavingOrgApps, setIsSavingOrgApps] = useState(false);
+
+  // Dialog: Reset User Password
+  const [openResetPasswordDialog, setOpenResetPasswordDialog] = useState(false);
+  const [userToResetPassword, setUserToResetPassword] = useState(null);
+  const [resetPasswordForm, setResetPasswordForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
+  const [isResettingPassword, setIsResettingPassword] = useState(false);
+
+  // Dialog: Manage User 2FA (View Recovery Codes & Reset 2FA)
+  const [openTwoFactorDialog, setOpenTwoFactorDialog] = useState(false);
+  const [userForTwoFactor, setUserForTwoFactor] = useState(null);
+  const [twoFactorCodes, setTwoFactorCodes] = useState([]);
+  const [twoFactorStatusEnabled, setTwoFactorStatusEnabled] = useState(false);
+  const [isLoadingTwoFactor, setIsLoadingTwoFactor] = useState(false);
+  const [isResettingTwoFactor, setIsResettingTwoFactor] = useState(false);
 
   // Dialog 2: Add User to Organization
   const [openAddUserDialog, setOpenAddUserDialog] = useState(false);
@@ -159,8 +209,127 @@ const UserTable = ({
     status: "Active",
     password: "",
     subscriptionEndDate: "",
+    appPermissions: {},
   });
   const [isSubmittingUser, setIsSubmittingUser] = useState(false);
+
+  const getOrgAllowedAppDetails = (orgName) => {
+    const normalized = (orgName || "").trim().toLowerCase();
+    const org = organizations.find(
+      (o) => (o.name || "").trim().toLowerCase() === normalized
+    );
+    return Array.isArray(org?.allowedAppDetails) ? org.allowedAppDetails : [];
+  };
+
+  const getAppSeatInfo = (orgName, appKey, excludeUserId = null) => {
+    const normalized = (orgName || "").trim().toLowerCase();
+    const org = organizations.find(
+      (o) => (o.name || "").trim().toLowerCase() === normalized
+    );
+    const rawLimit = org?.appLimits?.[appKey];
+    const limit = typeof rawLimit === "number" && rawLimit >= 1 ? rawLimit : null;
+    const used = users.filter(
+      (u) =>
+        String(u.id) !== String(excludeUserId || "") &&
+        (u.organization || "").trim().toLowerCase() === normalized &&
+        u.appPermissions?.[appKey] === true
+    ).length;
+    return {
+      used,
+      limit,
+      isFull: limit !== null && used >= limit,
+    };
+  };
+
+  const renderUserAppsCell = (user, isEditing) => {
+    if (user.isProtectedAdmin) {
+      return (
+        <Chip
+          size="small"
+          label="All Apps"
+          sx={{ fontWeight: 600, bgcolor: "#e0f2fe", color: "#0369a1" }}
+        />
+      );
+    }
+    const targetOrgName = isEditing ? editValues.organization : user.organization;
+    const orgApps = getOrgAllowedAppDetails(targetOrgName);
+    if (orgApps.length === 0) {
+      return (
+        <Typography variant="caption" color="text.secondary">
+          No org apps
+        </Typography>
+      );
+    }
+    if (isEditing) {
+      const currentMap = editValues.appPermissions || {};
+      return (
+        <FormGroup>
+          {orgApps.map((app) => {
+            const seatInfo = getAppSeatInfo(targetOrgName, app.key, user.id);
+            const isChecked = Boolean(currentMap[app.key]);
+            const isDisabled = seatInfo.isFull && !isChecked;
+            return (
+              <FormControlLabel
+                key={app.key}
+                control={
+                  <Checkbox
+                    size="small"
+                    checked={isChecked}
+                    disabled={isDisabled}
+                    onChange={(e) =>
+                      setEditValues({
+                        ...editValues,
+                        appPermissions: {
+                          ...currentMap,
+                          [app.key]: e.target.checked,
+                        },
+                      })
+                    }
+                  />
+                }
+                label={
+                  <Typography variant="caption" color={isDisabled ? "text.disabled" : "text.primary"}>
+                    {app.name}
+                    {seatInfo.limit !== null
+                      ? ` (${seatInfo.used}/${seatInfo.limit}${isDisabled ? " - Full" : ""})`
+                      : ""}
+                  </Typography>
+                }
+              />
+            );
+          })}
+        </FormGroup>
+      );
+    }
+    const grantedApps = orgApps.filter(
+      (app) => user.appPermissions?.[app.key] === true
+    );
+    if (grantedApps.length === 0) {
+      return (
+        <Typography variant="caption" color="text.secondary">
+          Role / None
+        </Typography>
+      );
+    }
+    return (
+      <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+        {grantedApps.map((app) => (
+          <Chip
+            key={app.key}
+            size="small"
+            label={app.name}
+            sx={{
+              height: 22,
+              fontSize: "0.72rem",
+              fontWeight: 600,
+              bgcolor: "#eef2ff",
+              color: "#3730a3",
+            }}
+          />
+        ))}
+      </Stack>
+    );
+  };
 
   const showSnackbar = useSnackbar();
   const { confirm } = usePopper();
@@ -190,18 +359,313 @@ const UserTable = ({
     }
   }, [organizations, selectedOrg]);
 
+  const isOrgAdminRoleName = (roleName) =>
+    String(roleName || "").trim().toLowerCase() === "admin";
+
+  const canResetUserPassword = (targetUser) => {
+    if (!targetUser) return false;
+    const targetIsSuperior = Boolean(
+      targetUser.isProtectedAdmin ||
+        String(targetUser.roleName || "").trim().toLowerCase() ===
+          "superior administrator"
+    );
+    const targetIsAdmin =
+      !targetIsSuperior && isOrgAdminRoleName(targetUser.roleName);
+    const currentIsAdmin =
+      !isSuperiorAdmin && isOrgAdminRoleName(currentUser?.roleId?.roleName);
+
+    if (isSuperiorAdmin) return true;
+    if (currentIsAdmin && currentPermissions?.edit) {
+      return !targetIsSuperior && !targetIsAdmin;
+    }
+    return false;
+  };
+
+  const handleOpenResetPassword = (targetUser) => {
+    setUserToResetPassword(targetUser);
+    setResetPasswordForm({
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    });
+    setOpenResetPasswordDialog(true);
+  };
+
+  const handleResetPasswordSubmit = async (e) => {
+    e.preventDefault();
+    if (!userToResetPassword) return;
+    if (resetPasswordForm.newPassword.length < 8) {
+      showSnackbar("Password must be at least 8 characters.", 3000, "error");
+      return;
+    }
+    if (resetPasswordForm.newPassword !== resetPasswordForm.confirmPassword) {
+      showSnackbar("Passwords do not match.", 3000, "error");
+      return;
+    }
+    const isSelf =
+      currentUser && String(currentUser.id) === String(userToResetPassword.id);
+    if (isSelf && !resetPasswordForm.currentPassword) {
+      showSnackbar("Current password is required.", 3000, "error");
+      return;
+    }
+
+    setIsResettingPassword(true);
+    try {
+      const response = await fetch(
+        `${API.DATA_URL}${API.DATA_ENDPOINTS.editPassword}/${userToResetPassword.id}/password`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            password: resetPasswordForm.newPassword,
+            ...(isSelf
+              ? { currentPassword: resetPasswordForm.currentPassword }
+              : {}),
+          }),
+        }
+      );
+      const resData = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        showSnackbar(
+          resData.message || "Unable to reset password.",
+          3000,
+          "error"
+        );
+        return;
+      }
+      showSnackbar(
+        `Password updated for ${userToResetPassword.name}`,
+        3000,
+        "success"
+      );
+      setOpenResetPasswordDialog(false);
+    } catch {
+      showSnackbar("Unable to reset password.", 3000, "error");
+    } finally {
+      setIsResettingPassword(false);
+    }
+  };
+
+  const handleOpenTwoFactorDialog = async (targetUser) => {
+    setUserForTwoFactor(targetUser);
+    setTwoFactorCodes([]);
+    setTwoFactorStatusEnabled(Boolean(targetUser?.twoFactorEnabled));
+    setOpenTwoFactorDialog(true);
+    setIsLoadingTwoFactor(true);
+    try {
+      const response = await fetch(
+        `${API.DATA_URL}${API.DATA_ENDPOINTS.editPassword}/${targetUser.id}/2fa/recovery-codes`,
+        { credentials: "include" }
+      );
+      const resData = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        showSnackbar(
+          resData.message || "Unable to load 2FA recovery codes.",
+          3000,
+          "error"
+        );
+        return;
+      }
+      setTwoFactorStatusEnabled(Boolean(resData.twoFactorEnabled));
+      setTwoFactorCodes(Array.isArray(resData.recoveryCodes) ? resData.recoveryCodes : []);
+    } catch {
+      showSnackbar("Unable to load 2FA recovery codes.", 3000, "error");
+    } finally {
+      setIsLoadingTwoFactor(false);
+    }
+  };
+
+  const handleResetTwoFactor = async () => {
+    if (!userForTwoFactor) return;
+    const confirmed = await confirm(
+      `Reset 2FA for ${userForTwoFactor.name}? They will be required to scan a new QR code on their next sign-in.`
+    );
+    if (!confirmed) return;
+
+    setIsResettingTwoFactor(true);
+    try {
+      const response = await fetch(
+        `${API.DATA_URL}${API.DATA_ENDPOINTS.editPassword}/${userForTwoFactor.id}/2fa/reset`,
+        {
+          method: "PUT",
+          credentials: "include",
+        }
+      );
+      const resData = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        showSnackbar(resData.message || "Unable to reset 2FA.", 3000, "error");
+        return;
+      }
+      showSnackbar(
+        resData.message || `2FA reset for ${userForTwoFactor.name}`,
+        3000,
+        "success"
+      );
+      setTwoFactorStatusEnabled(false);
+      setTwoFactorCodes([]);
+      if (handleRefresh) handleRefresh();
+    } catch {
+      showSnackbar("Unable to reset 2FA.", 3000, "error");
+    } finally {
+      setIsResettingTwoFactor(false);
+    }
+  };
+
+  const orgHasAnotherAdmin = (orgName, excludeUserId = null) => {
+    const normalizedOrg = String(orgName || "").trim().toLowerCase();
+    if (!normalizedOrg) return false;
+    return users.some(
+      (u) =>
+        String(u.id) !== String(excludeUserId || "") &&
+        String(u.organization || "").trim().toLowerCase() === normalizedOrg &&
+        isOrgAdminRoleName(u.roleName)
+    );
+  };
+
   // Handler: Open Add User dialog for specific organization
   const handleOpenAddUser = (orgName) => {
+    const hasAdmin = orgHasAnotherAdmin(orgName);
+    const defaultRole =
+      rolesList.find(
+        (r) =>
+          !isOrgAdminRoleName(r) || (isSuperiorAdmin && !hasAdmin)
+      ) ||
+      rolesList[0] ||
+      "";
     setTargetOrgForUser(orgName);
     setAddUserForm({
       name: "",
       email: "",
-      roleName: rolesList[0] || "",
+      roleName: defaultRole,
       status: "Active",
       password: "",
       subscriptionEndDate: "",
+      appPermissions: {},
     });
     setOpenAddUserDialog(true);
+  };
+
+  const handleOpenOrgApps = (org, e) => {
+    if (e) e.stopPropagation();
+    setOrgForApps(org);
+    setSelectedOrgApps(Array.isArray(org.allowedApps) ? [...org.allowedApps] : []);
+    const initialLimits = {};
+    if (org.appLimits && typeof org.appLimits === "object") {
+      Object.entries(org.appLimits).forEach(([k, v]) => {
+        if (typeof v === "number" && v >= 1) {
+          initialLimits[k] = String(v);
+        }
+      });
+    }
+    const initialSubs = {};
+    if (org.appSubscriptions && typeof org.appSubscriptions === "object") {
+      Object.entries(org.appSubscriptions).forEach(([k, v]) => {
+        if (v) {
+          initialSubs[k] = String(v).slice(0, 10);
+        }
+      });
+    }
+    setOrgAppLimits(initialLimits);
+    setOrgAppSubscriptions(initialSubs);
+    setOpenOrgAppsDialog(true);
+  };
+
+  const handleSaveOrgApps = async (e) => {
+    e.preventDefault();
+    if (!orgForApps) return;
+    const payloadLimits = {};
+    const payloadSubscriptions = {};
+    for (const appKey of selectedOrgApps) {
+      const raw = String(orgAppLimits[appKey] || "").trim();
+      if (raw !== "") {
+        const parsed = Number(raw);
+        if (!Number.isInteger(parsed) || parsed < 1) {
+          showSnackbar(`User limit for "${appKey}" must be a whole number of at least 1.`, 3000, "error");
+          return;
+        }
+        payloadLimits[appKey] = parsed;
+      } else {
+        payloadLimits[appKey] = null;
+      }
+      const rawDate = String(orgAppSubscriptions[appKey] || "").trim();
+      payloadSubscriptions[appKey] = rawDate || null;
+    }
+    setIsSavingOrgApps(true);
+    try {
+      const response = await fetch(
+        `${API.DATA_URL}${API.DATA_ENDPOINTS.organizations}/${orgForApps.id}/apps`,
+        {
+          method: "PUT",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            allowedApps: selectedOrgApps,
+            appLimits: payloadLimits,
+            appSubscriptions: payloadSubscriptions,
+          }),
+        }
+      );
+      const resData = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        showSnackbar(resData.message || "Unable to update organization apps.", 3000, "error");
+        return;
+      }
+      showSnackbar(`Updated apps for ${orgForApps.name}`, 3000, "success");
+      setOpenOrgAppsDialog(false);
+      if (handleRefresh) handleRefresh();
+    } catch {
+      showSnackbar("Unable to update organization apps.", 3000, "error");
+    } finally {
+      setIsSavingOrgApps(false);
+    }
+  };
+
+  const handleOpenMaxUsers = (org, e) => {
+    if (e) e.stopPropagation();
+    setOrgForMaxUsers(org);
+    setMaxUsersInput(
+      typeof org.maxUsers === "number" ? String(org.maxUsers) : ""
+    );
+    setOpenMaxUsersDialog(true);
+  };
+
+  const handleSaveMaxUsers = async (e) => {
+    e.preventDefault();
+    if (!orgForMaxUsers) return;
+    const trimmed = maxUsersInput.trim();
+    const payloadValue = trimmed === "" ? null : Number(trimmed);
+    if (
+      payloadValue !== null &&
+      (!Number.isInteger(payloadValue) || payloadValue < 1)
+    ) {
+      showSnackbar("Max users must be a whole number of at least 1.", 3000, "error");
+      return;
+    }
+    setIsSavingMaxUsers(true);
+    try {
+      const response = await fetch(
+        `${API.DATA_URL}${API.DATA_ENDPOINTS.organizations}/${orgForMaxUsers.id}/max-users`,
+        {
+          method: "PUT",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ maxUsers: payloadValue }),
+        }
+      );
+      const resData = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        showSnackbar(resData.message || "Unable to update user limit.", 3000, "error");
+        return;
+      }
+      showSnackbar(resData.message || "User limit updated.", 3000, "success");
+      setOpenMaxUsersDialog(false);
+      if (handleRefresh) handleRefresh();
+    } catch {
+      showSnackbar("Unable to update user limit.", 3000, "error");
+    } finally {
+      setIsSavingMaxUsers(false);
+    }
   };
 
   // Handler: Submit Add Organization
@@ -226,6 +690,8 @@ const UserTable = ({
           body: JSON.stringify({
             name: trimmed,
             subscriptionEndDate: newOrgSubscriptionDate || undefined,
+            maxUsers:
+              newOrgMaxUsers.trim() === "" ? undefined : Number(newOrgMaxUsers.trim()),
           }),
         }
       );
@@ -245,6 +711,10 @@ const UserTable = ({
         name: resData.organization.name,
         subscriptionEndDate: resData.organization.subscriptionEndDate || null,
         isSubscriptionActive: Boolean(resData.organization.subscriptionEndDate),
+        maxUsers:
+          typeof resData.organization.maxUsers === "number"
+            ? resData.organization.maxUsers
+            : null,
         daysRemaining: 30,
         createdAt: resData.organization.createdAt,
       };
@@ -253,6 +723,7 @@ const UserTable = ({
       setOpenAddOrgDialog(false);
       setNewOrgName("");
       setNewOrgSubscriptionDate("");
+      setNewOrgMaxUsers("");
       showSnackbar("Organization created successfully!", 3000, "success");
 
       // Automatically select the new organization so user can add members right away!
@@ -366,8 +837,14 @@ const UserTable = ({
       return;
     }
 
-    if (!addUserForm.name.trim()) {
-      showSnackbar("Please enter member name.", 3000, "error");
+    const trimmedUsername = addUserForm.name.trim();
+    const usernamePattern = /^[A-Za-z0-9][A-Za-z0-9._-]{1,28}[A-Za-z0-9]$/;
+    if (!usernamePattern.test(trimmedUsername)) {
+      showSnackbar(
+        "Username must be 3-30 characters (letters, numbers, . _ -, no spaces).",
+        3500,
+        "error"
+      );
       return;
     }
 
@@ -396,6 +873,7 @@ const UserTable = ({
       status: addUserForm.status,
       password: addUserForm.password,
       subscriptionEndDate: addUserForm.subscriptionEndDate || undefined,
+      appPermissions: addUserForm.appPermissions || {},
     };
 
     try {
@@ -452,6 +930,7 @@ const UserTable = ({
       roleName: user.roleName,
       status: user.status,
       organization: user.organization || "",
+      appPermissions: { ...(user.appPermissions || {}) },
       subscriptionEndDate: user.subscriptionEndDate
         ? String(user.subscriptionEndDate).slice(0, 10)
         : "",
@@ -476,6 +955,7 @@ const UserTable = ({
       email: editValues.email,
       roleId: roleMap[editValues.roleName],
       status: editValues.status,
+      appPermissions: editValues.appPermissions || {},
       subscriptionEndDate: editValues.subscriptionEndDate || null,
     };
 
@@ -499,7 +979,8 @@ const UserTable = ({
         setEditingRowId(null);
         if (handleRefresh) handleRefresh();
       } else {
-        showSnackbar("Unable to update user details.", 3000, "error");
+        const errData = await response.json().catch(() => ({}));
+        showSnackbar(errData.message || "Unable to update user details.", 3500, "error");
       }
     } catch {
       showSnackbar("Unable to update user details.", 3000, "error");
@@ -649,16 +1130,15 @@ const UserTable = ({
         >
           <Box>
             <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 0.5 }}>
-              <span className="sim-live-beacon" />
               <Typography
                 variant="caption"
                 className="sim-telemetry-chip"
-                sx={{ color: "#0076a8", fontWeight: 700 }}
+                sx={{ color: "#2E6F96", fontWeight: 700 }}
               >
                 SIMULATION CLUSTER CONTROL · NODE MESH ACTIVE
               </Typography>
             </Stack>
-            <Typography variant="h5" fontWeight={800} color="#0f172a">
+            <Typography variant="h5" fontWeight={800} color="#2b2e32">
               Cluster & Identity Mesh
             </Typography>
             <Typography variant="body2" color="text.secondary">
@@ -685,12 +1165,14 @@ const UserTable = ({
               </Button>
             </Tooltip>
 
-            {currentPermissions?.create && (
+            {isSuperiorAdmin && currentPermissions?.create && (
               <Button
                 variant="contained"
                 startIcon={<BusinessIcon />}
                 onClick={() => {
                   setNewOrgName("");
+                  setNewOrgSubscriptionDate("");
+                  setNewOrgMaxUsers("");
                   setOpenAddOrgDialog(true);
                 }}
                 className="sim-btn-glow"
@@ -698,7 +1180,7 @@ const UserTable = ({
                   fontWeight: 700,
                   borderRadius: 2,
                   px: 2.5,
-                  background: "linear-gradient(135deg, #0076a8 0%, #00b4d8 100%)",
+                  background: "linear-gradient(135deg, #2E6F96 0%, #1C5E8B 100%)",
                   boxShadow: "0 4px 16px rgba(0, 118, 168, 0.35)",
                   textTransform: "none",
                 }}
@@ -739,8 +1221,8 @@ const UserTable = ({
                 border: "1px solid rgba(0, 180, 216, 0.25)",
                 "&.Mui-selected": {
                   background: "linear-gradient(135deg, rgba(0, 118, 168, 0.15) 0%, rgba(0, 180, 216, 0.15) 100%)",
-                  color: "#0076a8",
-                  borderColor: "#0076a8",
+                  color: "#2E6F96",
+                  borderColor: "#2E6F96",
                 },
               },
             }}
@@ -756,40 +1238,42 @@ const UserTable = ({
           </ToggleButtonGroup>
 
           <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap">
-            <TextField
-              variant="outlined"
-              size="small"
-              placeholder={
-                selectedOrg
-                  ? `Search inside ${selectedOrg.name}…`
-                  : activeTab === "organizations"
-                  ? "Search organizations…"
-                  : "Search all users…"
-              }
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon fontSize="small" sx={{ color: "#0076a8" }} />
-                  </InputAdornment>
-                ),
-                endAdornment: searchQuery ? (
-                  <InputAdornment position="end">
-                    <IconButton size="small" onClick={() => setSearchQuery("")}>
-                      <CloseRoundedIcon fontSize="small" />
-                    </IconButton>
-                  </InputAdornment>
-                ) : null,
-              }}
-              sx={{
-                minWidth: { xs: "100%", sm: 260 },
-                "& .MuiOutlinedInput-root": {
-                  borderRadius: 2,
-                  bgcolor: "#ffffff",
-                },
-              }}
-            />
+            {(isSuperiorAdmin || selectedOrg || activeTab === "allUsers") && (
+              <TextField
+                variant="outlined"
+                size="small"
+                placeholder={
+                  selectedOrg
+                    ? `Search inside ${selectedOrg.name}…`
+                    : activeTab === "organizations"
+                    ? "Search organizations…"
+                    : "Search all users…"
+                }
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon fontSize="small" sx={{ color: "#2E6F96" }} />
+                    </InputAdornment>
+                  ),
+                  endAdornment: searchQuery ? (
+                    <InputAdornment position="end">
+                      <IconButton size="small" onClick={() => setSearchQuery("")}>
+                        <CloseRoundedIcon fontSize="small" />
+                      </IconButton>
+                    </InputAdornment>
+                  ) : null,
+                }}
+                sx={{
+                  minWidth: { xs: "100%", sm: 260 },
+                  "& .MuiOutlinedInput-root": {
+                    borderRadius: 2,
+                    bgcolor: "#ffffff",
+                  },
+                }}
+              />
+            )}
 
             {(selectedOrg || activeTab === "allUsers") && (
               <FormControl size="small" sx={{ minWidth: 140 }}>
@@ -868,7 +1352,7 @@ const UserTable = ({
                                   fontWeight={700}
                                   sx={{
                                     fontSize: "1.08rem",
-                                    color: "#0f172a",
+                                    color: "#2b2e32",
                                     lineHeight: 1.2,
                                   }}
                                 >
@@ -884,7 +1368,7 @@ const UserTable = ({
                               </Box>
                             </Stack>
 
-                            {currentPermissions?.delete && (
+                            {isSuperiorAdmin && currentPermissions?.delete && (
                               <Tooltip title="Delete organization">
                                 <IconButton
                                   size="small"
@@ -922,12 +1406,13 @@ const UserTable = ({
                             }}
                           >
                             <Stack direction="row" spacing={1} alignItems="center">
-                              <span className="sim-live-beacon" />
                               <Chip
                                 size="small"
                                 icon={<PersonIcon sx={{ fontSize: "14px !important" }} />}
                                 label={
-                                  memberCount === 0
+                                  typeof org.maxUsers === "number"
+                                    ? `${memberCount} / ${org.maxUsers} Nodes`
+                                    : memberCount === 0
                                     ? "0 Nodes"
                                     : `${memberCount} Node${memberCount > 1 ? "s" : ""}`
                                 }
@@ -948,7 +1433,7 @@ const UserTable = ({
                               <AvatarGroup max={4} sx={{ "& .MuiAvatar-root": { width: 28, height: 28, fontSize: "0.75rem", border: "2px solid #fff", boxShadow: "0 2px 4px rgba(0,0,0,0.08)" } }}>
                                 {orgMembers.map((m) => (
                                   <Tooltip key={m.id} title={`${m.name} (${m.roleName})`}>
-                                    <Avatar sx={{ bgcolor: "#0076a8", fontWeight: 700 }}>
+                                    <Avatar sx={{ bgcolor: "#2E6F96", fontWeight: 700 }}>
                                       {m.name.charAt(0).toUpperCase()}
                                     </Avatar>
                                   </Tooltip>
@@ -958,6 +1443,7 @@ const UserTable = ({
                           </Stack>
 
                           {/* Organization Subscription Status Row */}
+                          {isSuperiorAdmin && (
                           <Box
                             sx={{
                               mt: 2,
@@ -969,6 +1455,7 @@ const UserTable = ({
                               direction="row"
                               justifyContent="space-between"
                               alignItems="center"
+                              spacing={1}
                             >
                               <Stack direction="row" spacing={1} alignItems="center">
                                 <Typography
@@ -1034,6 +1521,8 @@ const UserTable = ({
                                     fontSize: "0.74rem",
                                     fontWeight: 700,
                                     textTransform: "none",
+                                    whiteSpace: "nowrap",
+                                    flexShrink: 0,
                                     px: 1.5,
                                     borderColor: org.isSubscriptionActive
                                       ? "rgba(0, 118, 168, 0.4)"
@@ -1049,7 +1538,70 @@ const UserTable = ({
                                 </Button>
                               </Tooltip>
                             </Stack>
+
+                            {isSuperiorAdmin && (
+                              <Stack
+                                direction="row"
+                                flexWrap="wrap"
+                                useFlexGap
+                                gap={0.75}
+                                alignItems="center"
+                                sx={{ mt: 1.25 }}
+                              >
+                                <Tooltip title="Set Max Users Limit">
+                                  <Button
+                                    variant="outlined"
+                                    size="small"
+                                    startIcon={<GroupsIcon sx={{ fontSize: "14px !important" }} />}
+                                    onClick={(e) => handleOpenMaxUsers(org, e)}
+                                    sx={{
+                                      height: 28,
+                                      borderRadius: 2,
+                                      fontSize: "0.74rem",
+                                      fontWeight: 700,
+                                      textTransform: "none",
+                                      whiteSpace: "nowrap",
+                                      px: 1.25,
+                                      borderColor: "rgba(15, 118, 110, 0.4)",
+                                      color: "#0f766e",
+                                      "&:hover": {
+                                        backgroundColor: "rgba(15, 118, 110, 0.08)",
+                                        borderColor: "#0f766e",
+                                      },
+                                    }}
+                                  >
+                                    Limit ({typeof org.maxUsers === "number" ? org.maxUsers : "∞"})
+                                  </Button>
+                                </Tooltip>
+                                <Tooltip title="Assign Apps to Organization">
+                                  <Button
+                                    variant="outlined"
+                                    size="small"
+                                    startIcon={<AppsIcon sx={{ fontSize: "14px !important" }} />}
+                                    onClick={(e) => handleOpenOrgApps(org, e)}
+                                    sx={{
+                                      height: 28,
+                                      borderRadius: 2,
+                                      fontSize: "0.74rem",
+                                      fontWeight: 700,
+                                      textTransform: "none",
+                                      whiteSpace: "nowrap",
+                                      px: 1.25,
+                                      borderColor: "rgba(99, 102, 241, 0.4)",
+                                      color: "#4338ca",
+                                      "&:hover": {
+                                        backgroundColor: "rgba(99, 102, 241, 0.08)",
+                                        borderColor: "#4338ca",
+                                      },
+                                    }}
+                                  >
+                                    Apps ({org.allowedApps?.length || 0})
+                                  </Button>
+                                </Tooltip>
+                              </Stack>
+                            )}
                           </Box>
+                          )}
                         </CardContent>
 
                         <CardActions
@@ -1075,13 +1627,13 @@ const UserTable = ({
                               fontSize: "0.82rem",
                               borderRadius: 2,
                               backgroundColor: "rgba(241, 245, 249, 0.95)",
-                              color: "#0f172a",
+                              color: "#2b2e32",
                               boxShadow: "none",
                               border: "1px solid #e2e8f0",
                               "&:hover": {
-                                backgroundColor: "#0076a8",
+                                backgroundColor: "#2E6F96",
                                 color: "#ffffff",
-                                borderColor: "#0076a8",
+                                borderColor: "#2E6F96",
                                 boxShadow: "0 4px 12px rgba(0, 118, 168, 0.25)",
                               },
                             }}
@@ -1090,20 +1642,30 @@ const UserTable = ({
                           </Button>
 
                           {currentPermissions?.create && (
-                            <Tooltip title={`Add user to ${org.name}`}>
-                              <Button
-                                variant="outlined"
-                                size="small"
-                                color="primary"
-                                startIcon={
-                                  <PersonAddIcon
-                                    sx={{
-                                      fontSize: "17px !important",
-                                      display: "flex",
-                                    }}
-                                  />
-                                }
-                                onClick={() => handleOpenAddUser(org.name)}
+                            <Tooltip
+                              title={
+                                typeof org.maxUsers === "number" && memberCount >= org.maxUsers
+                                  ? `User limit reached (${memberCount}/${org.maxUsers})`
+                                  : `Add user to ${org.name}`
+                              }
+                            >
+                              <span>
+                                <Button
+                                  variant="outlined"
+                                  size="small"
+                                  color="primary"
+                                  disabled={
+                                    typeof org.maxUsers === "number" && memberCount >= org.maxUsers
+                                  }
+                                  startIcon={
+                                    <PersonAddIcon
+                                      sx={{
+                                        fontSize: "17px !important",
+                                        display: "flex",
+                                      }}
+                                    />
+                                  }
+                                  onClick={() => handleOpenAddUser(org.name)}
                                 sx={{
                                   height: 36,
                                   borderRadius: 2,
@@ -1116,7 +1678,7 @@ const UserTable = ({
                                   alignItems: "center",
                                   justifyContent: "center",
                                   borderColor: "rgba(0, 118, 168, 0.4)",
-                                  color: "#0076a8",
+                                  color: "#2E6F96",
                                   "& .MuiButton-startIcon": {
                                     mr: 0.75,
                                     ml: 0,
@@ -1124,13 +1686,14 @@ const UserTable = ({
                                     alignItems: "center",
                                   },
                                   "&:hover": {
-                                    borderColor: "#0076a8",
+                                    borderColor: "#2E6F96",
                                     backgroundColor: "rgba(0, 118, 168, 0.08)",
                                   },
                                 }}
                               >
                                 Add User
                               </Button>
+                              </span>
                             </Tooltip>
                           )}
                         </CardActions>
@@ -1302,7 +1865,7 @@ const UserTable = ({
                     mb: 2,
                     textTransform: "none",
                     fontWeight: 700,
-                    color: "#0076a8",
+                    color: "#2E6F96",
                     "&:hover": { color: "#005a84", bgcolor: "rgba(0, 118, 168, 0.08)" },
                   }}
                 >
@@ -1334,7 +1897,7 @@ const UserTable = ({
                     </Avatar>
                     <Box>
                       <Stack direction="row" spacing={1.5} alignItems="center">
-                        <Typography variant="h5" fontWeight={800} color="#0f172a">
+                        <Typography variant="h5" fontWeight={800} color="#2b2e32">
                           {selectedOrg.name}
                         </Typography>
                         <Chip
@@ -1344,11 +1907,11 @@ const UserTable = ({
                           sx={{
                             fontWeight: 700,
                             bgcolor: "rgba(0, 118, 168, 0.1)",
-                            color: "#0076a8",
+                            color: "#2E6F96",
                             border: "1px solid rgba(0, 180, 216, 0.35)",
                           }}
                         />
-                        {selectedOrg.id !== "__unassigned__" && (
+                        {isSuperiorAdmin && selectedOrg.id !== "__unassigned__" && (
                           <Chip
                             size="small"
                             label={
@@ -1377,7 +1940,47 @@ const UserTable = ({
 
                   {/* Actions for this specific organization */}
                   <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap">
-                    {selectedOrg.id !== "__unassigned__" && (
+                    {isSuperiorAdmin && selectedOrg.id !== "__unassigned__" && (
+                      <Button
+                        variant="outlined"
+                        startIcon={<GroupsIcon sx={{ fontSize: "16px !important" }} />}
+                        onClick={() => handleOpenMaxUsers(selectedOrg)}
+                        sx={{
+                          height: 36,
+                          borderRadius: 2,
+                          fontWeight: 700,
+                          fontSize: "0.82rem",
+                          textTransform: "none",
+                          px: 2,
+                          whiteSpace: "nowrap",
+                          borderColor: "rgba(15, 118, 110, 0.45)",
+                          color: "#0f766e",
+                        }}
+                      >
+                        User Limit ({typeof selectedOrg.maxUsers === "number" ? selectedOrg.maxUsers : "∞"})
+                      </Button>
+                    )}
+                    {isSuperiorAdmin && selectedOrg.id !== "__unassigned__" && (
+                      <Button
+                        variant="outlined"
+                        startIcon={<AppsIcon sx={{ fontSize: "16px !important" }} />}
+                        onClick={() => handleOpenOrgApps(selectedOrg)}
+                        sx={{
+                          height: 36,
+                          borderRadius: 2,
+                          fontWeight: 700,
+                          fontSize: "0.82rem",
+                          textTransform: "none",
+                          px: 2,
+                          whiteSpace: "nowrap",
+                          borderColor: "rgba(99, 102, 241, 0.45)",
+                          color: "#4338ca",
+                        }}
+                      >
+                        Manage Apps ({selectedOrg.allowedApps?.length || 0})
+                      </Button>
+                    )}
+                    {isSuperiorAdmin && selectedOrg.id !== "__unassigned__" && (
                       <Button
                         variant="outlined"
                         color={selectedOrg.isSubscriptionActive ? "primary" : "error"}
@@ -1402,6 +2005,11 @@ const UserTable = ({
                     {selectedOrg.id !== "__unassigned__" && currentPermissions?.create && (
                       <Button
                         variant="contained"
+                        disabled={
+                          typeof selectedOrg.maxUsers === "number" &&
+                          (usersByOrg.get(selectedOrg.name.trim()) || []).length >=
+                            selectedOrg.maxUsers
+                        }
                         startIcon={<PersonAddIcon sx={{ fontSize: "17px !important" }} />}
                         onClick={() => handleOpenAddUser(selectedOrg.name)}
                         className="sim-btn-glow"
@@ -1412,7 +2020,7 @@ const UserTable = ({
                           fontSize: "0.82rem",
                           px: 2.25,
                           whiteSpace: "nowrap",
-                          background: "linear-gradient(135deg, #0076a8 0%, #00b4d8 100%)",
+                          background: "linear-gradient(135deg, #2E6F96 0%, #1C5E8B 100%)",
                           boxShadow: "0 4px 16px rgba(0, 118, 168, 0.35)",
                           textTransform: "none",
                         }}
@@ -1421,7 +2029,7 @@ const UserTable = ({
                       </Button>
                     )}
 
-                    {selectedOrg.id !== "__unassigned__" && currentPermissions?.delete && (
+                    {isSuperiorAdmin && selectedOrg.id !== "__unassigned__" && currentPermissions?.delete && (
                       <Tooltip title="Delete organization">
                         <IconButton
                           color="error"
@@ -1474,14 +2082,21 @@ const UserTable = ({
                         Clearance Role
                       </TableCell>
                       <TableCell sx={{ fontWeight: 700 }}>
+                        App Access
+                      </TableCell>
+                      <TableCell sx={{ fontWeight: 700 }}>
                         Status
                       </TableCell>
-                      <TableCell sx={{ fontWeight: 700 }}>
-                        Subscription
-                      </TableCell>
-                      <TableCell sx={{ fontWeight: 700 }}>
-                        Provisioned At
-                      </TableCell>
+                      {isSuperiorAdmin && (
+                        <TableCell sx={{ fontWeight: 700 }}>
+                          Subscription
+                        </TableCell>
+                      )}
+                      {isSuperiorAdmin && (
+                        <TableCell sx={{ fontWeight: 700 }}>
+                          Provisioned At
+                        </TableCell>
+                      )}
                       <TableCell align="right" sx={{ fontWeight: 700 }}>
                         Actions
                       </TableCell>
@@ -1490,7 +2105,7 @@ const UserTable = ({
                   <TableBody>
                     {selectedOrgUsers.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
+                        <TableCell colSpan={isSuperiorAdmin ? 7 : 5} align="center" sx={{ py: 6 }}>
                           <Avatar
                             sx={{
                               bgcolor: "#f0fdf4",
@@ -1518,7 +2133,7 @@ const UserTable = ({
                               sx={{
                                 borderRadius: 2,
                                 fontWeight: 700,
-                                background: "linear-gradient(135deg, #0076a8 0%, #00b4d8 100%)",
+                                background: "linear-gradient(135deg, #2E6F96 0%, #1C5E8B 100%)",
                                 textTransform: "none",
                               }}
                             >
@@ -1547,7 +2162,7 @@ const UserTable = ({
                               <Stack direction="row" spacing={1.5} alignItems="center">
                                 <Avatar
                                   sx={{
-                                    bgcolor: "#0076a8",
+                                    bgcolor: "#2E6F96",
                                     width: 34,
                                     height: 34,
                                     fontSize: "0.85rem",
@@ -1558,12 +2173,12 @@ const UserTable = ({
                                   {user.name.charAt(0).toUpperCase()}
                                 </Avatar>
                                 <Box>
-                                  <Typography variant="body2" fontWeight={700} color="#0f172a">
+                                  <Typography variant="body2" fontWeight={700} color="#2b2e32">
                                     {user.name}
                                     {user.isProtectedAdmin && (
                                       <Chip
                                         size="small"
-                                        label="Admin"
+                                        label="Superior Admin"
                                         className="sim-badge-admin"
                                         sx={{ ml: 1, height: 20 }}
                                       />
@@ -1602,11 +2217,21 @@ const UserTable = ({
                                 }
                                 disabled={Boolean(user.isProtectedAdmin)}
                               >
-                                {rolesList.map((r) => (
-                                  <MenuItem key={r} value={r}>
-                                    {r}
-                                  </MenuItem>
-                                ))}
+                                {rolesList.map((r) => {
+                                  const adminTaken =
+                                    isOrgAdminRoleName(r) &&
+                                    (!isSuperiorAdmin ||
+                                      orgHasAnotherAdmin(
+                                        editValues.organization || user.organization,
+                                        user.id
+                                      ));
+                                  return (
+                                    <MenuItem key={r} value={r} disabled={adminTaken}>
+                                      {r}
+                                      {adminTaken ? " (Already assigned)" : ""}
+                                    </MenuItem>
+                                  );
+                                })}
                               </Select>
                             ) : (
                               <Chip
@@ -1615,11 +2240,16 @@ const UserTable = ({
                                 sx={{
                                   fontWeight: 700,
                                   backgroundColor: "rgba(0, 118, 168, 0.08)",
-                                  color: "#006a97",
+                                  color: "#1C5E8B",
                                   border: "1px solid rgba(0, 180, 216, 0.2)",
                                 }}
                               />
                             )}
+                          </TableCell>
+
+                          {/* App Access */}
+                          <TableCell>
+                            {renderUserAppsCell(user, editingRowId === user.id)}
                           </TableCell>
 
                           {/* Status */}
@@ -1644,7 +2274,8 @@ const UserTable = ({
                             )}
                           </TableCell>
 
-                          {/* Subscription Status (Inherited from Organization Cluster) */}
+                          {/* Subscription Status (Superior Admin only) */}
+                          {isSuperiorAdmin && (
                           <TableCell>
                             {user.isProtectedAdmin ? (
                               <Chip
@@ -1706,13 +2337,16 @@ const UserTable = ({
                               );
                             })()}
                           </TableCell>
+                          )}
 
                           {/* Created At */}
-                          <TableCell>
-                            <Typography variant="body2" color="text.secondary" className="sim-telemetry-chip">
-                              {formatDate(user.createdAt)}
-                            </Typography>
-                          </TableCell>
+                          {isSuperiorAdmin && (
+                            <TableCell>
+                              <Typography variant="body2" color="text.secondary" className="sim-telemetry-chip">
+                                {formatDate(user.createdAt)}
+                              </Typography>
+                            </TableCell>
+                          )}
 
                           {/* Actions */}
                           <TableCell align="right">
@@ -1727,6 +2361,38 @@ const UserTable = ({
                               </Stack>
                             ) : (
                               <Stack direction="row" spacing={1} justifyContent="flex-end">
+                                {canResetUserPassword(user) && (
+                                  <>
+                                    <Tooltip title="2FA Codes & Reset">
+                                      <IconButton
+                                        size="small"
+                                        onClick={() => handleOpenTwoFactorDialog(user)}
+                                        sx={{
+                                          width: 32,
+                                          height: 32,
+                                          borderRadius: 1.5,
+                                          "&:hover": { color: "#0f766e", bgcolor: "rgba(15, 118, 110, 0.08)" },
+                                        }}
+                                      >
+                                        <PhonelinkLockRoundedIcon fontSize="small" />
+                                      </IconButton>
+                                    </Tooltip>
+                                    <Tooltip title="Reset Password">
+                                      <IconButton
+                                        size="small"
+                                        onClick={() => handleOpenResetPassword(user)}
+                                        sx={{
+                                          width: 32,
+                                          height: 32,
+                                          borderRadius: 1.5,
+                                          "&:hover": { color: "#b45309", bgcolor: "rgba(180, 83, 9, 0.08)" },
+                                        }}
+                                      >
+                                        <KeyRoundedIcon fontSize="small" />
+                                      </IconButton>
+                                    </Tooltip>
+                                  </>
+                                )}
                                 {currentPermissions?.edit && (
                                   <Tooltip title="Edit User">
                                     <IconButton
@@ -1737,7 +2403,7 @@ const UserTable = ({
                                         width: 32,
                                         height: 32,
                                         borderRadius: 1.5,
-                                        "&:hover": { color: "#0076a8", bgcolor: "rgba(0, 118, 168, 0.08)" },
+                                        "&:hover": { color: "#2E6F96", bgcolor: "rgba(0, 118, 168, 0.08)" },
                                       }}
                                     >
                                       <EditIcon fontSize="small" />
@@ -1814,14 +2480,21 @@ const UserTable = ({
                   Clearance Role
                 </TableCell>
                 <TableCell sx={{ fontWeight: 700 }}>
+                  App Access
+                </TableCell>
+                <TableCell sx={{ fontWeight: 700 }}>
                   Status
                 </TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>
-                  Subscription
-                </TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>
-                  Provisioned At
-                </TableCell>
+                {isSuperiorAdmin && (
+                  <TableCell sx={{ fontWeight: 700 }}>
+                    Subscription
+                  </TableCell>
+                )}
+                {isSuperiorAdmin && (
+                  <TableCell sx={{ fontWeight: 700 }}>
+                    Provisioned At
+                  </TableCell>
+                )}
                 <TableCell align="right" sx={{ fontWeight: 700 }}>
                   Actions
                 </TableCell>
@@ -1830,7 +2503,7 @@ const UserTable = ({
             <TableBody>
               {filteredAllUsers.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} align="center" sx={{ py: 6 }}>
+                  <TableCell colSpan={isSuperiorAdmin ? 8 : 6} align="center" sx={{ py: 6 }}>
                     <Typography color="text.secondary">
                       No nodes found matching your query filter.
                     </Typography>
@@ -1856,7 +2529,7 @@ const UserTable = ({
                         <Stack direction="row" spacing={1.5} alignItems="center">
                           <Avatar
                             sx={{
-                              bgcolor: "#0076a8",
+                              bgcolor: "#2E6F96",
                               width: 34,
                               height: 34,
                               fontSize: "0.85rem",
@@ -1866,12 +2539,12 @@ const UserTable = ({
                           >
                             {user.name.charAt(0).toUpperCase()}
                           </Avatar>
-                          <Typography variant="body2" fontWeight={700} color="#0f172a">
+                          <Typography variant="body2" fontWeight={700} color="#2b2e32">
                             {user.name}
                             {user.isProtectedAdmin && (
                               <Chip
                                 size="small"
-                                label="Admin"
+                                label="Superior Admin"
                                 className="sim-badge-admin"
                                 sx={{ ml: 1, height: 20 }}
                               />
@@ -1904,6 +2577,7 @@ const UserTable = ({
                         <Select
                           size="small"
                           value={editValues.organization || ""}
+                          disabled={!isSuperiorAdmin}
                           onChange={(e) =>
                             setEditValues({ ...editValues, organization: e.target.value })
                           }
@@ -1963,11 +2637,21 @@ const UserTable = ({
                           }
                           disabled={Boolean(user.isProtectedAdmin)}
                         >
-                          {rolesList.map((r) => (
-                            <MenuItem key={r} value={r}>
-                              {r}
-                            </MenuItem>
-                          ))}
+                          {rolesList.map((r) => {
+                            const adminTaken =
+                              isOrgAdminRoleName(r) &&
+                              (!isSuperiorAdmin ||
+                                orgHasAnotherAdmin(
+                                  editValues.organization || user.organization,
+                                  user.id
+                                ));
+                            return (
+                              <MenuItem key={r} value={r} disabled={adminTaken}>
+                                {r}
+                                {adminTaken ? " (Already assigned)" : ""}
+                              </MenuItem>
+                            );
+                          })}
                         </Select>
                       ) : (
                         <Chip
@@ -1976,11 +2660,16 @@ const UserTable = ({
                           sx={{
                             fontWeight: 700,
                             backgroundColor: "rgba(0, 118, 168, 0.08)",
-                            color: "#006a97",
+                            color: "#1C5E8B",
                             border: "1px solid rgba(0, 180, 216, 0.2)",
                           }}
                         />
                       )}
+                    </TableCell>
+
+                    {/* App Access */}
+                    <TableCell>
+                      {renderUserAppsCell(user, editingRowId === user.id)}
                     </TableCell>
 
                     {/* Status */}
@@ -2005,12 +2694,13 @@ const UserTable = ({
                       )}
                     </TableCell>
 
-                    {/* Subscription Status (Inherited from Organization Cluster) */}
+                    {/* Subscription Status (Superior Admin only) */}
+                    {isSuperiorAdmin && (
                     <TableCell>
                       {user.isProtectedAdmin ? (
                         <Chip
                           size="small"
-                          label="Exempt (Admin)"
+                          label="Exempt (Superior Admin)"
                           sx={{
                             fontWeight: 700,
                             backgroundColor: "#f1f5f9",
@@ -2067,13 +2757,16 @@ const UserTable = ({
                         );
                       })()}
                     </TableCell>
+                    )}
 
                     {/* Created At */}
-                    <TableCell>
-                      <Typography variant="body2" color="text.secondary" className="sim-telemetry-chip">
-                        {formatDate(user.createdAt)}
-                      </Typography>
-                    </TableCell>
+                    {isSuperiorAdmin && (
+                      <TableCell>
+                        <Typography variant="body2" color="text.secondary" className="sim-telemetry-chip">
+                          {formatDate(user.createdAt)}
+                        </Typography>
+                      </TableCell>
+                    )}
 
                     {/* Actions */}
                     <TableCell align="right">
@@ -2088,6 +2781,38 @@ const UserTable = ({
                         </Stack>
                       ) : (
                         <Stack direction="row" spacing={1} justifyContent="flex-end">
+                          {canResetUserPassword(user) && (
+                            <>
+                              <Tooltip title="2FA Codes & Reset">
+                                <IconButton
+                                  size="small"
+                                  onClick={() => handleOpenTwoFactorDialog(user)}
+                                  sx={{
+                                    width: 32,
+                                    height: 32,
+                                    borderRadius: 1.5,
+                                    "&:hover": { color: "#0f766e", bgcolor: "rgba(15, 118, 110, 0.08)" },
+                                  }}
+                                >
+                                  <PhonelinkLockRoundedIcon fontSize="small" />
+                                </IconButton>
+                              </Tooltip>
+                              <Tooltip title="Reset Password">
+                                <IconButton
+                                  size="small"
+                                  onClick={() => handleOpenResetPassword(user)}
+                                  sx={{
+                                    width: 32,
+                                    height: 32,
+                                    borderRadius: 1.5,
+                                    "&:hover": { color: "#b45309", bgcolor: "rgba(180, 83, 9, 0.08)" },
+                                  }}
+                                >
+                                  <KeyRoundedIcon fontSize="small" />
+                                </IconButton>
+                              </Tooltip>
+                            </>
+                          )}
                           {currentPermissions?.edit && (
                             <Tooltip title="Edit User">
                               <IconButton
@@ -2098,7 +2823,7 @@ const UserTable = ({
                                   width: 32,
                                   height: 32,
                                   borderRadius: 1.5,
-                                  "&:hover": { color: "#0076a8", bgcolor: "rgba(0, 118, 168, 0.08)" },
+                                  "&:hover": { color: "#2E6F96", bgcolor: "rgba(0, 118, 168, 0.08)" },
                                 }}
                               >
                                 <EditIcon fontSize="small" />
@@ -2195,6 +2920,19 @@ const UserTable = ({
               helperText="Optional: Set organization subscription expiry. Leave empty for no subscription."
               sx={{ mt: 2 }}
             />
+            <TextField
+              fullWidth
+              label="Max Users Limit (Optional)"
+              type="number"
+              variant="outlined"
+              size="small"
+              inputProps={{ min: 1, step: 1 }}
+              value={newOrgMaxUsers}
+              onChange={(e) => setNewOrgMaxUsers(e.target.value)}
+              placeholder="Unlimited"
+              helperText="Optional: Maximum number of users that can be created in this organization."
+              sx={{ mt: 2 }}
+            />
           </DialogContent>
           <DialogActions sx={{ px: 3, pb: 2 }}>
             <Button
@@ -2214,7 +2952,7 @@ const UserTable = ({
                 fontWeight: 700,
                 textTransform: "none",
                 px: 2.5,
-                background: "linear-gradient(135deg, #0076a8 0%, #00b4d8 100%)",
+                background: "linear-gradient(135deg, #2E6F96 0%, #1C5E8B 100%)",
               }}
             >
               {isSubmittingOrg ? "Deploying…" : "Deploy Organization"}
@@ -2275,10 +3013,11 @@ const UserTable = ({
 
               <TextField
                 autoFocus
-                label="Full Name"
+                label="UserName"
                 variant="outlined"
                 size="small"
                 fullWidth
+                helperText="3-30 chars: letters, numbers, . _ - (no spaces, case-sensitive on login)"
                 value={addUserForm.name}
                 onChange={(e) =>
                   setAddUserForm({ ...addUserForm, name: e.target.value })
@@ -2309,11 +3048,17 @@ const UserTable = ({
                     setAddUserForm({ ...addUserForm, roleName: e.target.value })
                   }
                 >
-                  {rolesList.map((r) => (
-                    <MenuItem key={r} value={r}>
-                      {r}
-                    </MenuItem>
-                  ))}
+                  {rolesList.map((r) => {
+                    const adminTaken =
+                      isOrgAdminRoleName(r) &&
+                      (!isSuperiorAdmin || orgHasAnotherAdmin(targetOrgForUser));
+                    return (
+                      <MenuItem key={r} value={r} disabled={adminTaken}>
+                        {r}
+                        {adminTaken ? " (Already assigned)" : ""}
+                      </MenuItem>
+                    );
+                  })}
                 </Select>
               </FormControl>
 
@@ -2346,22 +3091,79 @@ const UserTable = ({
                 required
               />
 
-              <TextField
-                label="Subscription End Date"
-                type="date"
-                variant="outlined"
-                size="small"
-                fullWidth
-                InputLabelProps={{ shrink: true }}
-                helperText="Optional override. Usually inherited directly from Organization cluster."
-                value={addUserForm.subscriptionEndDate}
-                onChange={(e) =>
-                  setAddUserForm({
-                    ...addUserForm,
-                    subscriptionEndDate: e.target.value,
-                  })
-                }
-              />
+              {isSuperiorAdmin && (
+                <TextField
+                  label="Subscription End Date"
+                  type="date"
+                  variant="outlined"
+                  size="small"
+                  fullWidth
+                  InputLabelProps={{ shrink: true }}
+                  helperText="Optional override. Usually inherited directly from Organization cluster."
+                  value={addUserForm.subscriptionEndDate}
+                  onChange={(e) =>
+                    setAddUserForm({
+                      ...addUserForm,
+                      subscriptionEndDate: e.target.value,
+                    })
+                  }
+                />
+              )}
+
+              {(() => {
+                const orgApps = getOrgAllowedAppDetails(targetOrgForUser);
+                if (orgApps.length === 0) return null;
+                return (
+                  <Box
+                    sx={{
+                      p: 1.5,
+                      borderRadius: 2,
+                      bgcolor: "#f8fafc",
+                      border: "1px solid #e2e8f0",
+                    }}
+                  >
+                    <Typography variant="caption" fontWeight={700} color="#334155" display="block" mb={0.5}>
+                      App Access ({targetOrgForUser})
+                    </Typography>
+                    <FormGroup>
+                      {orgApps.map((app) => {
+                        const seatInfo = getAppSeatInfo(targetOrgForUser, app.key);
+                        const isChecked = Boolean(addUserForm.appPermissions?.[app.key]);
+                        const isDisabled = seatInfo.isFull && !isChecked;
+                        return (
+                          <FormControlLabel
+                            key={app.key}
+                            control={
+                              <Checkbox
+                                size="small"
+                                checked={isChecked}
+                                disabled={isDisabled}
+                                onChange={(e) =>
+                                  setAddUserForm({
+                                    ...addUserForm,
+                                    appPermissions: {
+                                      ...(addUserForm.appPermissions || {}),
+                                      [app.key]: e.target.checked,
+                                    },
+                                  })
+                                }
+                              />
+                            }
+                            label={
+                              <Typography variant="body2" color={isDisabled ? "text.disabled" : "text.primary"}>
+                                {app.name}
+                                {seatInfo.limit !== null
+                                  ? ` (${seatInfo.used}/${seatInfo.limit}${isDisabled ? " - Limit reached" : ""})`
+                                  : ""}
+                              </Typography>
+                            }
+                          />
+                        );
+                      })}
+                    </FormGroup>
+                  </Box>
+                );
+              })()}
             </Stack>
           </DialogContent>
           <DialogActions sx={{ px: 3, pb: 2 }}>
@@ -2382,7 +3184,7 @@ const UserTable = ({
                 fontWeight: 700,
                 textTransform: "none",
                 px: 2.5,
-                background: "linear-gradient(135deg, #0076a8 0%, #00b4d8 100%)",
+                background: "linear-gradient(135deg, #2E6F96 0%, #1C5E8B 100%)",
               }}
             >
               {isSubmittingUser ? "Provisioning…" : `Provision to ${targetOrgForUser}`}
@@ -2542,7 +3344,7 @@ const UserTable = ({
                   borderRadius: 2,
                   fontWeight: 700,
                   textTransform: "none",
-                  background: "linear-gradient(135deg, #0076a8 0%, #00b4d8 100%)",
+                  background: "linear-gradient(135deg, #2E6F96 0%, #1C5E8B 100%)",
                 }}
               >
                 Save Custom Date
@@ -2559,6 +3361,430 @@ const UserTable = ({
             </Stack>
           </Stack>
         </DialogContent>
+      </Dialog>
+
+      {/* DIALOG 4: MANAGE ORGANIZATION APPS (Superior Administrator only) */}
+      <Dialog
+        open={openOrgAppsDialog}
+        onClose={() => setOpenOrgAppsDialog(false)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{ className: "sim-dialog-paper", sx: { borderRadius: 3 } }}
+      >
+        <DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <Stack direction="row" spacing={1.5} alignItems="center">
+            <Avatar sx={{ bgcolor: "#eef2ff", color: "#4338ca", width: 34, height: 34 }}>
+              <AppsIcon fontSize="small" />
+            </Avatar>
+            <Box>
+              <Typography variant="h6" fontWeight={700} lineHeight={1.2}>
+                Assign Organization Apps
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                Organization: <strong>{orgForApps?.name}</strong>
+              </Typography>
+            </Box>
+          </Stack>
+          <IconButton size="small" onClick={() => setOpenOrgAppsDialog(false)}>
+            <CloseRoundedIcon fontSize="small" />
+          </IconButton>
+        </DialogTitle>
+        <form onSubmit={handleSaveOrgApps}>
+          <DialogContent sx={{ pt: 1 }}>
+            {availableApps.length === 0 ? (
+              <Typography variant="body2" color="text.secondary">
+                No registered apps found. Create apps in App management first.
+              </Typography>
+            ) : (
+              <FormGroup>
+                {availableApps.map((app) => {
+                  const isChecked = selectedOrgApps.includes(app.key);
+                  return (
+                    <Box
+                      key={app.key}
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 1.5,
+                        py: 0.5,
+                      }}
+                    >
+                      <FormControlLabel
+                        sx={{ flex: 1, mr: 0 }}
+                        control={
+                          <Checkbox
+                            size="small"
+                            checked={isChecked}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setSelectedOrgApps((prev) => [...new Set([...prev, app.key])]);
+                              } else {
+                                setSelectedOrgApps((prev) => prev.filter((k) => k !== app.key));
+                              }
+                            }}
+                          />
+                        }
+                        label={
+                          <Box>
+                            <Typography variant="body2" fontWeight={600}>
+                              {app.name}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">
+                              {app.key}
+                            </Typography>
+                          </Box>
+                        }
+                      />
+                      {isChecked && (
+                        <Stack direction="row" spacing={1} alignItems="center">
+                          <TextField
+                            label="Max Users"
+                            type="number"
+                            size="small"
+                            placeholder="Unlimited"
+                            inputProps={{ min: 1, step: 1 }}
+                            value={orgAppLimits[app.key] || ""}
+                            onChange={(e) =>
+                              setOrgAppLimits((prev) => ({
+                                ...prev,
+                                [app.key]: e.target.value,
+                              }))
+                            }
+                            sx={{ width: 110 }}
+                          />
+                          <TextField
+                            label="Expires On"
+                            type="date"
+                            size="small"
+                            InputLabelProps={{ shrink: true }}
+                            value={orgAppSubscriptions[app.key] || ""}
+                            onChange={(e) =>
+                              setOrgAppSubscriptions((prev) => ({
+                                ...prev,
+                                [app.key]: e.target.value,
+                              }))
+                            }
+                            sx={{ width: 145 }}
+                          />
+                        </Stack>
+                      )}
+                    </Box>
+                  );
+                })}
+              </FormGroup>
+            )}
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 2 }}>
+            <Button
+              onClick={() => setOpenOrgAppsDialog(false)}
+              color="inherit"
+              sx={{ borderRadius: 2, textTransform: "none" }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={isSavingOrgApps}
+              sx={{
+                borderRadius: 2,
+                fontWeight: 700,
+                textTransform: "none",
+                px: 2.5,
+                background: "linear-gradient(135deg, #2E6F96 0%, #1C5E8B 100%)",
+              }}
+            >
+              {isSavingOrgApps ? "Saving…" : "Save Apps"}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+
+      {/* DIALOG 5: SET ORGANIZATION MAX USERS (Superior Administrator only) */}
+      <Dialog
+        open={openMaxUsersDialog}
+        onClose={() => setOpenMaxUsersDialog(false)}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{ className: "sim-dialog-paper", sx: { borderRadius: 3 } }}
+      >
+        <DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <Stack direction="row" spacing={1.5} alignItems="center">
+            <Avatar sx={{ bgcolor: "#f0fdfa", color: "#0f766e", width: 34, height: 34 }}>
+              <GroupsIcon fontSize="small" />
+            </Avatar>
+            <Box>
+              <Typography variant="h6" fontWeight={700} lineHeight={1.2}>
+                Set Organization User Limit
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                Organization: <strong>{orgForMaxUsers?.name}</strong>
+              </Typography>
+            </Box>
+          </Stack>
+          <IconButton size="small" onClick={() => setOpenMaxUsersDialog(false)}>
+            <CloseRoundedIcon fontSize="small" />
+          </IconButton>
+        </DialogTitle>
+        <form onSubmit={handleSaveMaxUsers}>
+          <DialogContent sx={{ pt: 1 }}>
+            <TextField
+              autoFocus
+              fullWidth
+              label="Max Users"
+              type="number"
+              size="small"
+              inputProps={{ min: 1, step: 1 }}
+              value={maxUsersInput}
+              onChange={(e) => setMaxUsersInput(e.target.value)}
+              placeholder="Leave empty for unlimited"
+              helperText="Leave empty to remove the limit (unlimited users)."
+            />
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 2 }}>
+            <Button
+              onClick={() => setOpenMaxUsersDialog(false)}
+              color="inherit"
+              sx={{ borderRadius: 2, textTransform: "none" }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={isSavingMaxUsers}
+              sx={{
+                borderRadius: 2,
+                fontWeight: 700,
+                textTransform: "none",
+                px: 2.5,
+                background: "linear-gradient(135deg, #2E6F96 0%, #1C5E8B 100%)",
+              }}
+            >
+              {isSavingMaxUsers ? "Saving…" : "Save Limit"}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+
+      {/* DIALOG: RESET USER PASSWORD */}
+      <Dialog
+        open={openResetPasswordDialog}
+        onClose={() => setOpenResetPasswordDialog(false)}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{ className: "sim-dialog-paper", sx: { borderRadius: 3 } }}
+      >
+        <DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <Stack direction="row" spacing={1.5} alignItems="center">
+            <Avatar sx={{ bgcolor: "#fffbeb", color: "#b45309", width: 34, height: 34 }}>
+              <KeyRoundedIcon fontSize="small" />
+            </Avatar>
+            <Box>
+              <Typography variant="h6" fontWeight={700} lineHeight={1.2}>
+                Reset Password
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                Account: <strong>{userToResetPassword?.name}</strong> ({userToResetPassword?.roleName})
+              </Typography>
+            </Box>
+          </Stack>
+          <IconButton size="small" onClick={() => setOpenResetPasswordDialog(false)}>
+            <CloseRoundedIcon fontSize="small" />
+          </IconButton>
+        </DialogTitle>
+        <form onSubmit={handleResetPasswordSubmit}>
+          <DialogContent sx={{ pt: 1 }}>
+            <Stack spacing={2}>
+              {currentUser &&
+                userToResetPassword &&
+                String(currentUser.id) === String(userToResetPassword.id) && (
+                  <TextField
+                    label="Current Password"
+                    type="password"
+                    size="small"
+                    fullWidth
+                    required
+                    value={resetPasswordForm.currentPassword}
+                    onChange={(e) =>
+                      setResetPasswordForm({
+                        ...resetPasswordForm,
+                        currentPassword: e.target.value,
+                      })
+                    }
+                  />
+                )}
+              <TextField
+                label="New Password"
+                type="password"
+                size="small"
+                fullWidth
+                required
+                helperText="Minimum 8 characters"
+                value={resetPasswordForm.newPassword}
+                onChange={(e) =>
+                  setResetPasswordForm({
+                    ...resetPasswordForm,
+                    newPassword: e.target.value,
+                  })
+                }
+              />
+              <TextField
+                label="Confirm New Password"
+                type="password"
+                size="small"
+                fullWidth
+                required
+                value={resetPasswordForm.confirmPassword}
+                onChange={(e) =>
+                  setResetPasswordForm({
+                    ...resetPasswordForm,
+                    confirmPassword: e.target.value,
+                  })
+                }
+              />
+            </Stack>
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 2 }}>
+            <Button
+              onClick={() => setOpenResetPasswordDialog(false)}
+              color="inherit"
+              sx={{ borderRadius: 2, textTransform: "none" }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={isResettingPassword}
+              sx={{
+                borderRadius: 2,
+                fontWeight: 700,
+                textTransform: "none",
+                px: 2.5,
+                background: "linear-gradient(135deg, #2E6F96 0%, #1C5E8B 100%)",
+              }}
+            >
+              {isResettingPassword ? "Updating…" : "Update Password"}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+
+      {/* DIALOG: MANAGE USER 2FA (RECOVERY CODES & RESET) */}
+      <Dialog
+        open={openTwoFactorDialog}
+        onClose={() => setOpenTwoFactorDialog(false)}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{ className: "sim-dialog-paper", sx: { borderRadius: 3 } }}
+      >
+        <DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <Stack direction="row" spacing={1.5} alignItems="center">
+            <Avatar sx={{ bgcolor: "#f0fdfa", color: "#0f766e", width: 34, height: 34 }}>
+              <PhonelinkLockRoundedIcon fontSize="small" />
+            </Avatar>
+            <Box>
+              <Typography variant="h6" fontWeight={700} lineHeight={1.2}>
+                Two-Factor Authentication
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                Account: <strong>{userForTwoFactor?.name}</strong> ({userForTwoFactor?.roleName})
+              </Typography>
+            </Box>
+          </Stack>
+          <IconButton size="small" onClick={() => setOpenTwoFactorDialog(false)}>
+            <CloseRoundedIcon fontSize="small" />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent sx={{ pt: 1 }}>
+          <Stack spacing={2}>
+            <Box
+              sx={{
+                p: 1.5,
+                borderRadius: 2,
+                bgcolor: twoFactorStatusEnabled ? "#f0fdf4" : "#fffbeb",
+                border: `1px solid ${twoFactorStatusEnabled ? "#bbf7d0" : "#fde68a"}`,
+              }}
+            >
+              <Typography variant="caption" color="text.secondary" display="block">
+                2FA STATUS
+              </Typography>
+              <Typography
+                variant="body2"
+                fontWeight={700}
+                color={twoFactorStatusEnabled ? "#166534" : "#b45309"}
+              >
+                {twoFactorStatusEnabled
+                  ? "Active (Google Authenticator configured)"
+                  : "Pending setup (User will scan QR code on next sign-in)"}
+              </Typography>
+            </Box>
+
+            <Box>
+              <Typography variant="subtitle2" fontWeight={700} mb={0.5}>
+                Single-Use Recovery Codes
+              </Typography>
+              <Typography variant="caption" color="text.secondary" display="block" mb={1}>
+                Each code can be used once during sign-in if the user loses access to Google Authenticator.
+              </Typography>
+              {isLoadingTwoFactor ? (
+                <Typography variant="body2" color="text.secondary">
+                  Loading recovery codes…
+                </Typography>
+              ) : twoFactorCodes.length === 0 ? (
+                <Typography variant="body2" color="text.secondary">
+                  No unused recovery codes available.
+                </Typography>
+              ) : (
+                <Box
+                  sx={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: 1,
+                    p: 1.5,
+                    borderRadius: 2,
+                    bgcolor: "#f8fafc",
+                    border: "1px solid #e2e8f0",
+                  }}
+                >
+                  {twoFactorCodes.map((code) => (
+                    <Chip
+                      key={code}
+                      label={code}
+                      size="small"
+                      sx={{
+                        fontFamily: "monospace",
+                        fontWeight: 700,
+                        bgcolor: "#ffffff",
+                        border: "1px solid #cbd5e1",
+                      }}
+                    />
+                  ))}
+                </Box>
+              )}
+            </Box>
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2, justifyContent: "space-between" }}>
+          <Button
+            onClick={handleResetTwoFactor}
+            color="error"
+            variant="outlined"
+            disabled={isResettingTwoFactor || isLoadingTwoFactor}
+            sx={{ borderRadius: 2, fontWeight: 700, textTransform: "none" }}
+          >
+            {isResettingTwoFactor ? "Resetting…" : "Reset 2FA"}
+          </Button>
+          <Button
+            onClick={() => setOpenTwoFactorDialog(false)}
+            color="inherit"
+            sx={{ borderRadius: 2, textTransform: "none" }}
+          >
+            Close
+          </Button>
+        </DialogActions>
       </Dialog>
     </Container>
   );

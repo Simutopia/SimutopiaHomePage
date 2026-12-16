@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useState } from 'react';
 import Snackbar from '@mui/material/Snackbar';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
+import { colors, fonts } from '../../theme/tokens';
 
 // Create a Context
 const SnackbarContext = createContext();
@@ -41,17 +42,18 @@ export const SnackbarProvider = ({ children }) => {
         message={snackbarState.message}
         ContentProps={{
           style: {
+            fontFamily: fonts.sans,
             backgroundColor:
               snackbarState.color === 'success'
-                ? '#4caf50'
+                ? colors.accent
                 : snackbarState.color === 'error'
-                ? '#f44336'
+                ? colors.logoRed
                 : snackbarState.color === 'warning'
-                ? '#ff9800'
+                ? colors.logoYellow
                 : snackbarState.color === 'info'
-                ? '#2196f3'
-                : '#333',
-            color: '#fff',
+                ? colors.accentBlue
+                : colors.dark,
+            color: colors.white,
           },
         }}
         action={

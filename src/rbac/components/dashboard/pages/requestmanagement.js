@@ -19,6 +19,7 @@ import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import PersonRemoveIcon from "@mui/icons-material/PersonRemove";
 import { useSnackbar } from "../../snackbar";
 import API from "../../../constants";
+import { colors } from "../../../../theme/tokens";
 
 const UserRequests = () => {
   const showSnackbar = useSnackbar();
@@ -173,7 +174,7 @@ const UserRequests = () => {
           ) : (
             data.map((request) => (
               <TableRow key={request._id} className="sim-table-row">
-                <TableCell sx={{ fontWeight: 700, color: "#0f172a" }}>
+                <TableCell sx={{ fontWeight: 700, color: colors.ink }}>
                   {request.name}
                 </TableCell>
                 <TableCell className="sim-telemetry-chip" sx={{ color: "text.secondary" }}>
@@ -271,7 +272,7 @@ const UserRequests = () => {
             sx: {
               height: 3,
               borderRadius: "3px 3px 0 0",
-              backgroundColor: ["#0076a8", "#d97706", "#10b981", "#ef4444"][activeTab],
+              backgroundColor: [colors.accentBlue, colors.logoYellow, colors.accent, colors.logoRed][activeTab],
             },
           }}
           sx={{
@@ -280,9 +281,9 @@ const UserRequests = () => {
               fontWeight: 600,
               fontSize: "0.9rem",
               minHeight: 44,
-              color: "#64748b",
+              color: colors.muted,
               "&.Mui-selected": {
-                color: ["#0076a8", "#d97706", "#10b981", "#ef4444"][activeTab],
+                color: [colors.accentBlue, colors.logoYellow, colors.accent, colors.logoRed][activeTab],
                 fontWeight: 700,
               },
             },

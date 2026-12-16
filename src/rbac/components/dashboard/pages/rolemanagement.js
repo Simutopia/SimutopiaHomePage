@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Box,
   Container,
@@ -15,7 +15,6 @@ import {
   Tooltip,
   Paper,
   Checkbox,
-  FormControlLabel,
   Divider,
   Chip,
   Stack,
@@ -31,12 +30,23 @@ import API from "../../../constants";
 import { useSnackbar } from "../../snackbar";
 import { usePopper } from "../../poppercontext";
 import AddModeratorIcon from "@mui/icons-material/AddModerator";
+import { colors } from "../../../../theme/tokens";
 
 const canOpenApp = (grant) =>
   grant === true ||
   (grant && typeof grant === "object" && grant.access === true);
 
-const RolePermissionManagement = () => {
+const EMPTY_PERMISSIONS = {};
+
+const RolePermissionManagement = ({
+  readOnly = false,
+  canEditAssignable = false,
+  currentPermissions = EMPTY_PERMISSIONS,
+  currentRoleId = "",
+}) => {
+  const isScopedAdmin = readOnly || canEditAssignable;
+  const currentPermissionsRef = useRef(currentPermissions);
+  currentPermissionsRef.current = currentPermissions;
   const [roles, setRoles] = useState([]);
   const [permissionList, setPermissionList] = useState([]);
   const [editingRoleId, setEditingRoleId] = useState(null);
@@ -152,16 +162,6 @@ const RolePermissionManagement = () => {
     });
   };
 
-  const handleAppPermissionChange = (appKey) => {
-    setEditedRole((current) => ({
-      ...current,
-      appPermissions: {
-        ...current.appPermissions,
-        [appKey]: current.appPermissions?.[appKey] !== true,
-      },
-    }));
-  };
-
   // Handle role name change during edit
   const handleRoleNameChange = (e) => {
     setEditedRole({ ...editedRole, roleName: e.target.value });
@@ -275,14 +275,21 @@ const RolePermissionManagement = () => {
     }
   };
   
-  // Get all roles
+  // Get all roles (or only assignable roles in readOnly Org Admin mode)
   const getAllRoles = useCallback(async () => {
     try {
+      const rolesEndpoint = readOnly
+        ? API.DATA_ENDPOINTS.getAssignableRoles
+        : API.DATA_ENDPOINTS.getAllRoles;
+      const appsEndpoint = isScopedAdmin
+        ? API.DATA_ENDPOINTS.accessibleApps
+        : API.DATA_ENDPOINTS.apps;
+
       const [rolesResponse, appsResponse, permissionsResponse] = await Promise.all([
-        fetch(`${API.DATA_URL}${API.DATA_ENDPOINTS.getAllRoles}`, {
+        fetch(`${API.DATA_URL}${rolesEndpoint}`, {
           credentials: "include",
         }),
-        fetch(`${API.DATA_URL}${API.DATA_ENDPOINTS.apps}`, {
+        fetch(`${API.DATA_URL}${appsEndpoint}`, {
           credentials: "include",
         }),
         fetch(`${API.DATA_URL}${API.DATA_ENDPOINTS.permissions}`, {
@@ -303,9 +310,14 @@ const RolePermissionManagement = () => {
       if (!permissionsResponse.ok) {
         throw new Error(permissionsData.message || "Unable to fetch permissions.");
       }
-      const permissions = Array.isArray(permissionsData)
+      const allPermissions = Array.isArray(permissionsData)
         ? permissionsData
         : permissionsData.permissions || [];
+      const permissions = isScopedAdmin
+        ? allPermissions.filter(
+            (p) => currentPermissionsRef.current?.[p.key] === true
+          )
+        : allPermissions;
       return {
         roles: rolesData.roles || [],
         apps: appsData.apps || [],
@@ -315,7 +327,7 @@ const RolePermissionManagement = () => {
       console.error("Unable to fetch roles:", error);
       throw error;
     }
-  }, []);
+  }, [readOnly, isScopedAdmin]);
 
   const handleRefresh = useCallback(async () => {
     showSnackbar("Loading data", 3000, "info");
@@ -361,50 +373,51 @@ const RolePermissionManagement = () => {
         <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "flex-start", sm: "center" }} spacing={2}>
           <Box>
             <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 0.5 }}>
-              <span className="sim-live-beacon" />
               <Typography
                 variant="caption"
                 className="sim-telemetry-chip"
-                sx={{ color: "#0076a8", fontWeight: 700 }}
+                sx={{ color: colors.accentBlue, fontWeight: 700 }}
               >
                 ROLE MATRIX PROTOCOL · GRANULAR CAPABILITIES
               </Typography>
             </Stack>
-            <Typography variant="h5" fontWeight={800} color="#0f172a">
+            <Typography variant="h5" fontWeight={800} color={colors.ink}>
               Role & Capability Matrix
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Provision zero-trust access profiles, fine-tune capabilities, and establish application entitlements.
             </Typography>
           </Box>
 
           <Box sx={{ display: "flex", gap: 1.5, alignItems: "center" }}>
-            <TextField
-              label="New Role Identifier"
-              variant="outlined"
-              value={newRoleName}
-              onChange={(e) => setNewRoleName(e.target.value)}
-              size="small"
-              placeholder="e.g. SecurityAuditor"
-              sx={{ minWidth: 220, bgcolor: "#fff", "& .MuiOutlinedInput-root": { borderRadius: 2 } }}
-            />
-            <Button
-              variant="contained"
-              onClick={handleAddRole}
-              size="medium"
-              className="sim-btn-glow"
-              startIcon={<AddModeratorIcon />}
-              sx={{
-                background: "linear-gradient(135deg, #0076a8 0%, #00b4d8 100%)",
-                fontWeight: 700,
-                borderRadius: 2,
-                textTransform: "none",
-                whiteSpace: "nowrap",
-                px: 2,
-              }}
-            >
-              Add Role
-            </Button>
+            {!isScopedAdmin && (
+              <>
+                <TextField
+                  label="New Role Identifier"
+                  variant="outlined"
+                  value={newRoleName}
+                  onChange={(e) => setNewRoleName(e.target.value)}
+                  size="small"
+                  placeholder="e.g. SecurityAuditor"
+                  sx={{ minWidth: 220, bgcolor: "#fff", "& .MuiOutlinedInput-root": { borderRadius: 2 } }}
+                />
+                <Button
+                  variant="contained"
+                  onClick={handleAddRole}
+                  size="medium"
+                  className="sim-btn-glow"
+                  startIcon={<AddModeratorIcon />}
+                  sx={{
+                    bgcolor: colors.accentBlue,
+                    "&:hover": { bgcolor: colors.logoWordmark },
+                    fontWeight: 600,
+                    borderRadius: 1.5,
+                    textTransform: "none",
+                    whiteSpace: "nowrap",
+                    px: 2,
+                  }}
+                >
+                  Add Role
+                </Button>
+              </>
+            )}
             <Tooltip title="Refresh roles and permissions">
               <Button
                 variant="outlined"
@@ -458,14 +471,16 @@ const RolePermissionManagement = () => {
                 Role Identifier
               </TableCell>
               <TableCell sx={{ padding: "12px 16px", fontWeight: "bold" }}>
-                Capabilities & App Access
+                Capabilities
               </TableCell>
-              <TableCell
-                sx={{ padding: "12px 16px", fontWeight: "bold" }}
-                align="center"
-              >
-                Actions
-              </TableCell>
+              {!readOnly && (
+                <TableCell
+                  sx={{ padding: "12px 16px", fontWeight: "bold" }}
+                  align="center"
+                >
+                  Actions
+                </TableCell>
+              )}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -486,12 +501,12 @@ const RolePermissionManagement = () => {
                       onChange={handleRoleNameChange}
                       size="small"
                       variant="outlined"
-                      disabled={role.isProtected}
+                      disabled={role.isProtected || isScopedAdmin}
                       sx={{ fontSize: "0.75rem" }}
                     />
                   ) : (
                     <Stack direction="row" alignItems="center" spacing={1}>
-                      <Typography variant="body2" fontWeight={700} color="#0f172a">
+                      <Typography variant="body2" fontWeight={700} color={colors.ink}>
                         {role.roleName}
                       </Typography>
                       {role.isProtected && (
@@ -509,7 +524,13 @@ const RolePermissionManagement = () => {
                 {/* Permissions */}
                 <TableCell sx={{ padding: "12px 16px" }}>
                   <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", md: "1fr 1fr 1fr" }, gap: 1, mb: 1 }}>
-                    {permissionList.map((permission) => (
+                    {permissionList
+                      .filter(
+                        (permission) =>
+                          !isScopedAdmin ||
+                          role.permissions?.[permission.key] === true
+                      )
+                      .map((permission) => (
                       <Box
                         key={permission.key}
                         sx={{
@@ -532,64 +553,24 @@ const RolePermissionManagement = () => {
                               handlePermissionChange(permission.key)
                             }
                             size="small"
-                            disabled={role.roleName.toLowerCase() === "admin"}
-                            sx={{ "&.Mui-checked": { color: "#0076a8" } }}
+                            disabled={Boolean(role.isProtected)}
+                            sx={{ "&.Mui-checked": { color: colors.accentBlue } }}
                           />
                         ) : (
                           <Checkbox
                             checked={!!role.permissions[permission.key]}
                             disabled
                             size="small"
-                            sx={{ "&.Mui-checked": { color: "#0076a8" } }}
+                            sx={{ "&.Mui-checked": { color: colors.accentBlue } }}
                           />
                         )}
                       </Box>
                     ))}
                   </Box>
-          {apps.length > 0 && (
-            <>
-                  <Divider sx={{ my: 1 }} />
-                  <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
-                    App access
-                  </Typography>
-                  {apps.map((app) => (
-                    <Box
-                      key={app.key}
-                      sx={{
-                        mb: 1,
-                        p: 1,
-                        border: "1px solid",
-                        borderColor: "divider",
-                        borderRadius: 1,
-                      }}
-                    >
-                      <Typography variant="body2" fontWeight={700}>
-                        {app.name}
-                      </Typography>
-                      <FormControlLabel
-                        label="Open app"
-                        control={
-                          <Checkbox
-                            size="small"
-                            checked={canOpenApp(
-                              (editingRoleId === role.roleId
-                                ? editedRole.appPermissions
-                                : role.appPermissions)?.[app.key]
-                            )}
-                            disabled={editingRoleId !== role.roleId}
-                            onChange={() =>
-                              handleAppPermissionChange(app.key)
-                            }
-                          />
-                        }
-                      />
-                    </Box>
-                  ))}
-            </>
-          )}
                 </TableCell>
 
                 {/* Actions */}
+                {!readOnly && (
                 <TableCell
                   sx={{
                     padding: "4px 8px",
@@ -622,15 +603,28 @@ const RolePermissionManagement = () => {
                     </>
                   ) : (
                     <>
-                      <Tooltip title="Edit">
-                        <IconButton
-                          color="primary"
-                          onClick={() => handleEdit(role)}
-                          size="small"
-                        >
-                          <EditIcon fontSize="small" />
-                        </IconButton>
+                      <Tooltip
+                        title={
+                          canEditAssignable && String(role.roleId) === String(currentRoleId)
+                            ? "You cannot edit your own role"
+                            : "Edit"
+                        }
+                      >
+                        <span>
+                          <IconButton
+                            color="primary"
+                            onClick={() => handleEdit(role)}
+                            size="small"
+                            disabled={
+                              canEditAssignable &&
+                              String(role.roleId) === String(currentRoleId)
+                            }
+                          >
+                            <EditIcon fontSize="small" />
+                          </IconButton>
+                        </span>
                       </Tooltip>
+                      {!canEditAssignable && (
                       <Tooltip title={role?.isProtected ? "Protected role cannot be deleted" : "Delete"}>
                         <span>
                           <IconButton
@@ -645,9 +639,11 @@ const RolePermissionManagement = () => {
                           </IconButton>
                         </span>
                       </Tooltip>
+                      )}
                     </>
                   )}
                 </TableCell>
+                )}
               </TableRow>
             ))}
           </TableBody>

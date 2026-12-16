@@ -31,17 +31,16 @@ import LockRoundedIcon from "@mui/icons-material/LockRounded";
 import ImageIcon from "@mui/icons-material/Image";
 import VideocamIcon from "@mui/icons-material/Videocam";
 import API from "../../../constants";
+import { colors } from "../../../../theme/tokens";
 
-// Vibrant gradient palette for app icons
+// Brand-aligned gradient palette for app icons
 const APP_GRADIENTS = [
-  "linear-gradient(135deg, #0076a8 0%, #00b4d8 100%)",
-  "linear-gradient(135deg, #6366f1 0%, #a855f7 100%)",
-  "linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%)",
-  "linear-gradient(135deg, #059669 0%, #10b981 100%)",
-  "linear-gradient(135deg, #d97706 0%, #f59e0b 100%)",
-  "linear-gradient(135deg, #e11d48 0%, #fb7185 100%)",
-  "linear-gradient(135deg, #4f46e5 0%, #818cf8 100%)",
-  "linear-gradient(135deg, #0284c7 0%, #22d3ee 100%)",
+  `linear-gradient(135deg, ${colors.accentBlue} 0%, ${colors.logoWordmark} 100%)`,
+  `linear-gradient(135deg, ${colors.accent} 0%, #3d7a2d 100%)`,
+  `linear-gradient(135deg, ${colors.logoWordmark} 0%, #3b82a6 100%)`,
+  `linear-gradient(135deg, ${colors.logoYellow} 0%, #b58414 100%)`,
+  `linear-gradient(135deg, ${colors.logoRed} 0%, #b33830 100%)`,
+  `linear-gradient(135deg, ${colors.darkMid} 0%, ${colors.accentBlue} 100%)`,
 ];
 
 const getAppGradient = (str = "") => {
@@ -378,32 +377,9 @@ const MyApps = () => {
     return <Alert severity="error">{error}</Alert>;
   }
 
-  if (apps.length === 0) {
+  if (subscription && !subscription.isSubscriptionActive) {
     return (
-      <Box
-        sx={{
-          p: 4,
-          textAlign: "center",
-          background: "#fff",
-          borderRadius: 3,
-          border: "1px dashed #cbd5e1",
-        }}
-      >
-        <AppsRoundedIcon sx={{ fontSize: 48, color: "text.disabled", mb: 1 }} />
-        <Typography variant="h6" fontWeight={600} gutterBottom>
-          No Applications Assigned
-        </Typography>
-        <Typography color="text.secondary" variant="body2" sx={{ maxWidth: 460, mx: "auto" }}>
-          Your role does not currently have access to any external or workspace apps. Contact an administrator to request app grants.
-        </Typography>
-      </Box>
-    );
-  }
-
-  return (
-    <Box sx={{ width: "100%" }}>
-      {/* Subscription Over Alert */}
-      {subscription && !subscription.isSubscriptionActive && (
+      <Box sx={{ width: "100%" }}>
         <Alert
           severity="error"
           icon={<LockRoundedIcon fontSize="inherit" />}
@@ -428,8 +404,34 @@ const MyApps = () => {
             </Typography>
           )}
         </Alert>
-      )}
+      </Box>
+    );
+  }
 
+  if (apps.length === 0) {
+    return (
+      <Box
+        sx={{
+          p: 4,
+          textAlign: "center",
+          background: "#fff",
+          borderRadius: 3,
+          border: "1px dashed #cbd5e1",
+        }}
+      >
+        <AppsRoundedIcon sx={{ fontSize: 48, color: "text.disabled", mb: 1 }} />
+        <Typography variant="h6" fontWeight={600} gutterBottom>
+          No Applications Assigned
+        </Typography>
+        <Typography color="text.secondary" variant="body2" sx={{ maxWidth: 460, mx: "auto" }}>
+          Your role does not currently have access to any external or workspace apps. Contact an administrator to request app grants.
+        </Typography>
+      </Box>
+    );
+  }
+
+  return (
+    <Box sx={{ width: "100%" }}>
       {/* Active Subscription Indicator */}
       {subscription && subscription.isSubscriptionActive && subscription.daysRemaining !== null && (
         <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2 }}>
@@ -533,24 +535,25 @@ const MyApps = () => {
               sx={{
                 p: 0.5,
                 position: "relative",
-                transition: "all 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
-                backgroundColor: isAppBlocked ? "rgba(241, 245, 249, 0.75)" : "rgba(255, 255, 255, 0.94)",
+                transition: "all 0.2s ease",
+                backgroundColor: isAppBlocked ? "#f5f7f9" : colors.white,
                 filter: isAppBlocked ? "grayscale(100%)" : "none",
-                opacity: isAppBlocked ? 0.45 : 1,
+                opacity: isAppBlocked ? 0.55 : 1,
                 cursor: isAppBlocked ? "not-allowed !important" : "pointer",
-                border: isAppBlocked ? "1px solid #cbd5e1" : "1px solid transparent",
+                border: `1px solid ${isAppBlocked ? colors.borderStrong : colors.borderCard}`,
                 "&:hover": isAppBlocked
                   ? {
                       transform: "none",
                       boxShadow: "none",
                     }
                   : {
-                      transform: "translateY(-5px)",
-                      boxShadow: "0 14px 28px -4px rgba(0, 118, 168, 0.25)",
+                      transform: "translateY(-3px)",
+                      borderColor: colors.accentBlue,
+                      boxShadow: "0 10px 24px -6px rgba(46, 111, 150, 0.16)",
                     },
                 "&:active": isAppBlocked
                   ? { transform: "none" }
-                  : { transform: "scale(0.97)" },
+                  : { transform: "scale(0.98)" },
               }}
             >
               {isAppBlocked && (
@@ -594,18 +597,18 @@ const MyApps = () => {
                 {/* App Icon */}
                 <Box
                   sx={{
-                    width: { xs: 58, sm: 66 },
-                    height: { xs: 58, sm: 66 },
-                    borderRadius: "18px",
+                    width: { xs: 54, sm: 60 },
+                    height: { xs: 54, sm: 60 },
+                    borderRadius: "10px",
                     background: gradient,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    color: "#ffffff",
+                    color: colors.white,
                     fontWeight: 700,
-                    fontSize: { xs: "1.25rem", sm: "1.45rem" },
+                    fontSize: { xs: "1.15rem", sm: "1.3rem" },
                     letterSpacing: "0.03em",
-                    boxShadow: "0 6px 14px -2px rgba(0,0,0,0.18)",
+                    boxShadow: "0 4px 10px rgba(33, 37, 41, 0.12)",
                     mb: 1.5,
                     userSelect: "none",
                   }}

@@ -13,6 +13,7 @@ import { useSnackbar } from "../../snackbar";
 const UserManagement = () => {
   const [usersList, setUsersList] = React.useState([]);
   const [organizationsList, setOrganizationsList] = React.useState([]);
+  const [availableApps, setAvailableApps] = React.useState([]);
   const [rolesList, setRolesList] = React.useState([]);
   const [roleMap, setRoleMap] = React.useState({});
   const [currentUser, setCurrentUser] = React.useState(null);
@@ -95,18 +96,37 @@ const UserManagement = () => {
     }
   }, []);
 
-  const handleRefresh = React.useCallback(async () => {
-    setIsLoading(true);
-    setLoadError("");
-    showSnackbar("Loading data", 3000, "info");
+  const getAvailableApps = React.useCallback(async () => {
     try {
-      const [usersResponse, rolesResponse, currentUserResponse, orgsResponse] =
-        await Promise.all([
-          getAllUsers(),
-          getAssignableRoles(),
-          getCurrentUser(),
-          getOrganizations(),
-        ]);
+      const response = await fetch(`${API.DATA_URL}${API.DATA_ENDPOINTS.apps}`, {
+        credentials: "include",
+      });
+      if (!response.ok) return { apps: [] };
+      return await response.json();
+    } catch {
+      return { apps: [] };
+    }
+  }, []);
+
+  const handleRefresh = React.useCallback(async (showSpinner = false) => {
+    if (showSpinner) {
+      setIsLoading(true);
+    }
+    setLoadError("");
+    try {
+      const [
+        usersResponse,
+        rolesResponse,
+        currentUserResponse,
+        orgsResponse,
+        appsResponse,
+      ] = await Promise.all([
+        getAllUsers(),
+        getAssignableRoles(),
+        getCurrentUser(),
+        getOrganizations(),
+        getAvailableApps(),
+      ]);
 
       const rawUsers = (usersResponse.users || []).map((user) => ({
         id: user.id || user._id,
@@ -120,6 +140,8 @@ const UserManagement = () => {
         subscriptionEndDate: user.subscriptionEndDate || null,
         subscription: user.subscription || null,
         isSubscriptionActive: user.isSubscriptionActive,
+        appPermissions: user.appPermissions || {},
+        twoFactorEnabled: Boolean(user.twoFactorEnabled),
       }));
 
       const rawOrgs = (orgsResponse.organizations || []).map((org) => ({
@@ -130,15 +152,27 @@ const UserManagement = () => {
         isSubscriptionActive: Boolean(org.isSubscriptionActive),
         subscriptionStatus: org.subscriptionStatus || (org.isSubscriptionActive ? "active" : "expired"),
         daysRemaining: typeof org.daysRemaining === "number" ? org.daysRemaining : 0,
+        allowedApps: Array.isArray(org.allowedApps) ? org.allowedApps : [],
+        appLimits: org.appLimits || {},
+        appSubscriptions: org.appSubscriptions || {},
+        allowedAppDetails: Array.isArray(org.allowedAppDetails) ? org.allowedAppDetails : [],
+        maxUsers: typeof org.maxUsers === "number" ? org.maxUsers : null,
         createdAt: org.createdAt,
         updatedAt: org.updatedAt,
       }));
 
       setUsersList(rawUsers);
       setOrganizationsList(rawOrgs);
+      setAvailableApps(Array.isArray(appsResponse?.apps) ? appsResponse.apps : []);
 
       const nextRoleMap = {};
       (rolesResponse.roles || []).forEach((role) => {
+        if (
+          String(role.roleName || "").trim().toLowerCase() ===
+          "superior administrator"
+        ) {
+          return;
+        }
         nextRoleMap[role.roleName] = role._id;
       });
       setRoleMap(nextRoleMap);
@@ -157,10 +191,17 @@ const UserManagement = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [getAllUsers, getAssignableRoles, getCurrentUser, getOrganizations, showSnackbar]);
+  }, [
+    getAllUsers,
+    getAssignableRoles,
+    getCurrentUser,
+    getOrganizations,
+    getAvailableApps,
+    showSnackbar,
+  ]);
 
   React.useEffect(() => {
-    handleRefresh();
+    handleRefresh(true);
   }, [handleRefresh]);
 
   if (isLoading) {
@@ -194,6 +235,7 @@ const UserManagement = () => {
       rolesList={rolesList}
       users={usersList}
       organizations={organizationsList}
+      availableApps={availableApps}
       roleMap={roleMap}
       currentUser={currentUser}
       currentPermissions={currentPermissions}
