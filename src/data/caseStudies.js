@@ -236,6 +236,69 @@ const caseStudies = [
     ],
     cta: "Learn how we can help you reduce time to market using digital twins of your machines to perform design analysis and control software development.",
   },
+  {
+    slug: "forklift-stability-analysis",
+    title: "Forklift Stability Analysis",
+    shortTitle: "Forklift Stability",
+    summary:
+      "A system-level dynamic simulation model of a forklift used to study driving dynamics and stability across payload, mast, and steering conditions.",
+    keywords: [
+      "Heavy Equipment",
+      "Digital Twin Modeling",
+      "Data Analysis",
+    ],
+    video: "/casestudies/forklift-stability-analysis/forklift-stability-analysis.mp4",
+    poster: "/images/forklift-poster.jpg",
+    goals: [
+      "Model the major forklift components in CAD, including the chassis, drivetrain, steering axle, and mast.",
+      "Build a Simscape® Multibody™ model to study how payload, fork side shift, mast height, and mast tilt affect the response to steering maneuvers.",
+      "Refine actuator requirements using dynamic simulation with simplified actuator models.",
+    ],
+    approach: [
+      "Created CAD geometry and imported it to represent masses, inertias, and joint locations. The model includes a chassis, driven front wheels, a steering rear axle, tire–ground contact, and a three-stage mast with a carriage and lift cables.",
+      "Configured constant-radius and step-steer test scenarios, logging wheel speeds, vehicle position, and wheel normal forces.",
+      "Swept payload from 0 to 4,500 kg across three fork side-shift positions, four lift heights up to 4.8 m, and five mast tilts from −5° to 10°.",
+    ],
+    outcomes: [
+      "Demonstrated a workflow for running and comparing virtual stability tests across a large set of operating scenarios.",
+      "Showed that design parameters can be adjusted and retested against the same inputs to quantify trade-offs in stability and control.",
+    ],
+    cta: "Learn how we can help you evaluate machine stability and design trade-offs with system-level models before the first hardware prototype.",
+  },
+  {
+    slug: "mining-loader",
+    title: "Mining Loader System Design",
+    shortTitle: "Mining Loader",
+    summary:
+      "A Simscape™ digital twin of a battery-electric underground mining loader used to size components, run virtual load-cycle tests, and develop a machine learning–based virtual sensor that estimates stopping distance.",
+    keywords: [
+      "Heavy Equipment",
+      "Digital Twin Modeling",
+      "Control Systems Modeling",
+      "Apps Development",
+      "Data Analysis",
+    ],
+    video: "/casestudies/mining-loader/mining-loader.mp4",
+    poster: "/images/mining-loader-poster.jpg",
+    goals: [
+      "Size steering, boom lift, and bucket tilt actuators, and support motor sizing and controller design.",
+      "Refine system requirements by simulating a complete loading and unloading cycle.",
+      "Estimate stopping distance for collision avoidance across speeds, payloads, boom angles, and slopes.",
+    ],
+    approach: [
+      "Modeled and imported CAD for an articulated loader with a 14 metric ton payload capacity. The model couples a multibody chassis to a 1D driveline with two powered axles and disc brakes.",
+      "Used prescribed motion for rapid sizing studies and force-driven actuation to evaluate cylinders.",
+      "Simulated a load cycle with closed-loop path following to the pile and unload point, and open-loop commands for boom lift, reversing, and bucket tilt.",
+      "Automated braking tests in Stateflow® across forward and reverse speeds, boom angles, payloads, and uphill and downhill grades. The tests assumed the transmission disengaged during braking and ran without ABS.",
+      "Sampled the edges of the operating range with a factorial design. Trained Gaussian process regression and ensemble tree models on 80% of the simulation data and compared them on the remaining 20%.",
+    ],
+    outcomes: [
+      "Ran 720 braking simulations in 11 minutes on four cores, averaging about four seconds per test.",
+      "Gaussian process regression delivered the most accurate stopping-distance estimates on held-out data, based on RMSE and R².",
+      "The virtual sensor performed well in vehicle simulation, with prediction quality depending on the sensor update rate.",
+    ],
+    cta: "Learn how we can help you build machine digital twins that size components, explore duty cycles, and train ML virtual sensors for advanced operator assistance.",
+  },
 ];
 
 export const getCaseStudyBySlug = (slug) =>

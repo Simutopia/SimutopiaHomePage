@@ -55,6 +55,22 @@ const slides = [
     caseStudyLabel: "Quadruped Motion Control",
   },
   {
+    title: "Forklift Stability",
+    subtitle: "Virtual tests across payload, mast height, and steering",
+    image: "/images/forklift-poster.jpg",
+    video: "/casestudies/forklift-stability-analysis/forklift-stability-analysis.mp4",
+    caseStudyPath: "/case-studies/forklift-stability-analysis",
+    caseStudyLabel: "Forklift Stability Analysis",
+  },
+  {
+    title: "Mining Loader",
+    subtitle: "Digital twin, duty-cycle simulation, and ML stopping-distance sensors",
+    image: "/images/mining-loader-poster.jpg",
+    video: "/casestudies/mining-loader/mining-loader.mp4",
+    caseStudyPath: "/case-studies/mining-loader",
+    caseStudyLabel: "Mining Loader System Design",
+  },
+  {
     title: "Industrial Automation",
     subtitle: "Multi-domain machines, optimization, and predictive AI",
     image: "/images/industrialAutomation.png",

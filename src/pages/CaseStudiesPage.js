@@ -13,8 +13,6 @@ import {
 
 /** Listing titles for studies not yet fully authored */
 const upcomingTitles = [
-  "Autonomous mining machine",
-  "Forklift Stability Analysis",
   "Battery System Modeling",
   <><H2Formula /> Fuel Cell Power System</>,
   <><H2Formula /> Refueling</>,
