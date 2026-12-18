@@ -46,7 +46,7 @@ const vFrameworkPoints = [
   "Align disciplines around one shared system view",
 ];
 
-const profiles = [
+const leadershipProfiles = [
   {
     name: "Krishna Tamminana",
     image: "/images/krishnaPicture.png",
@@ -71,6 +71,116 @@ const profiles = [
     ],
   },
 ];
+
+const advisorProfiles = [
+  {
+    name: "Michael Tschanz",
+    image: "/images/michaelTschanz.png",
+    imageAlt: "Michael Tschanz",
+    paragraphs: [
+      <>Michael is an Advisor to Simutopia<sup>®</sup>. He holds a B.S.E.E. from Ohio Northern University and an M.S.E.E. from the University of Texas at Arlington, with {yearsSince(1990)}+ years in simulation, controls, and engineering technology.</>,
+      "At The Walt Disney Company, he recently retired as Director of Engineering Technology and Analysis, where he led a multidisciplinary team of 100+ engineers developing mathematical and physics models for ride systems, transportation, animatronics, and robotics—along with optimization algorithms, servo controllers, and immersive experiences. His design work includes attractions such as Test Track®, Mission: SPACE®, Toy Story Mania!®, Expedition Everest®, and velocity profiles for The Twilight Zone Tower of Terror™ worldwide. He also led Disney’s patented Scientific Data Analytics initiative focused on digital twins and attractions predictive maintenance.",
+      "Before Disney, Michael developed precision guidance algorithms and aerospace sensor simulations at Texas Instruments. He is a 2019 inductee into the National Center for Simulation Modeling and Simulation Hall of Fame. Outside work, he is a professional jazz and classical pianist, with further studies through a preparatory scholarship at the Cleveland Institute of Music.",
+      "His decades of leadership in modeling, simulation, and analysis help guide Simutopia as we build a premier technical consulting firm.",
+    ],
+  },
+];
+
+const ProfileCards = ({ profiles }) =>
+  profiles.map(({ name, image, imageAlt, paragraphs, reversed }, profileIndex) => (
+    <Box
+      key={name}
+      sx={{
+        display: "grid",
+        gridTemplateColumns: {
+          xs: "1fr",
+          lg: reversed ? "1.15fr minmax(280px, 0.85fr)" : "minmax(280px, 0.85fr) 1.15fr",
+        },
+        gridTemplateAreas: {
+          xs: '"image" "bio"',
+          lg: reversed ? '"bio image"' : '"image bio"',
+        },
+        alignItems: "stretch",
+        maxWidth: 1100,
+        mx: "auto",
+        px: { xs: 2, md: 3 },
+        mb: { xs: 2.5, md: 3 },
+        pb: { xs: 2.5, md: 3 },
+        borderBottom:
+          profileIndex < profiles.length - 1
+            ? `1px solid ${colors.border}`
+            : "none",
+      }}
+    >
+      <Box
+        sx={{
+          gridArea: "image",
+          overflow: "hidden",
+          borderRadius: { xs: 1.5, lg: 2 },
+          alignSelf: "stretch",
+          minHeight: { xs: 220, lg: 280 },
+        }}
+      >
+        <Box
+          component="img"
+          src={image}
+          alt={imageAlt}
+          sx={{
+            width: "100%",
+            height: "100%",
+            minHeight: { xs: 220, lg: 280 },
+            objectFit: "cover",
+            objectPosition: "center top",
+            display: "block",
+          }}
+        />
+      </Box>
+      <Box
+        sx={{
+          gridArea: "bio",
+          px: { xs: 0.5, md: 3 },
+          py: { xs: 1.5, md: 0.5 },
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          textAlign: reversed ? { xs: "left", lg: "right" } : "left",
+        }}
+      >
+        <Typography
+          component="h3"
+          sx={{
+            ...profileNameSx,
+            mb: 0.75,
+          }}
+        >
+          {name}
+        </Typography>
+        <Box
+          sx={{
+            width: 40,
+            height: 2,
+            bgcolor: colors.accentMuted,
+            mb: 1.25,
+            ml: reversed ? { xs: 0, lg: "auto" } : 0,
+            mr: reversed ? { xs: "auto", lg: 0 } : "auto",
+          }}
+        />
+        {paragraphs.map((paragraph, index) => (
+          <Typography
+            key={index}
+            component="p"
+            sx={{
+              ...bodyTextSx,
+              mb: 1,
+              lineHeight: 1.65,
+            }}
+          >
+            {paragraph}
+          </Typography>
+        ))}
+      </Box>
+    </Box>
+  ));
 
 const MissionGoal = () => (
   <Box
@@ -255,7 +365,7 @@ const AboutDetail = () => (
 
     <Box
       component="section"
-      aria-label="Leadership"
+      aria-label="Our Leadership"
       sx={{
         ...getLightAtmosphereSx(leadershipAtmosphere),
         borderTop: `1px solid ${colors.border}`,
@@ -274,102 +384,37 @@ const AboutDetail = () => (
           mb: sectionTitleMb,
         }}
       >
-        Leadership
+        Our Leadership
       </Typography>
 
-      {profiles.map(({ name, image, imageAlt, paragraphs, reversed }, profileIndex) => (
-        <Box
-          key={name}
-          sx={{
-            display: "grid",
-            gridTemplateColumns: {
-              xs: "1fr",
-              lg: reversed ? "1.15fr minmax(280px, 0.85fr)" : "minmax(280px, 0.85fr) 1.15fr",
-            },
-            gridTemplateAreas: {
-              xs: '"image" "bio"',
-              lg: reversed ? '"bio image"' : '"image bio"',
-            },
-            alignItems: "stretch",
-            maxWidth: 1100,
-            mx: "auto",
-            px: { xs: 2, md: 3 },
-            mb: { xs: 2.5, md: 3 },
-            pb: { xs: 2.5, md: 3 },
-            borderBottom:
-              profileIndex < profiles.length - 1
-                ? `1px solid ${colors.border}`
-                : "none",
-          }}
-        >
-          <Box
-            sx={{
-              gridArea: "image",
-              overflow: "hidden",
-              borderRadius: { xs: 1.5, lg: 2 },
-              alignSelf: "stretch",
-              minHeight: { xs: 220, lg: 280 },
-            }}
-          >
-            <Box
-              component="img"
-              src={image}
-              alt={imageAlt}
-              sx={{
-                width: "100%",
-                height: "100%",
-                minHeight: { xs: 220, lg: 280 },
-                objectFit: "cover",
-                display: "block",
-              }}
-            />
-          </Box>
-          <Box
-            sx={{
-              gridArea: "bio",
-              px: { xs: 0.5, md: 3 },
-              py: { xs: 1.5, md: 0.5 },
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              textAlign: reversed ? { xs: "left", lg: "right" } : "left",
-            }}
-          >
-            <Typography
-              component="h3"
-              sx={{
-                ...profileNameSx,
-                mb: 0.75,
-              }}
-            >
-              {name}
-            </Typography>
-            <Box
-              sx={{
-                width: 40,
-                height: 2,
-                bgcolor: colors.accentMuted,
-                mb: 1.25,
-                ml: reversed ? { xs: 0, lg: "auto" } : 0,
-                mr: reversed ? { xs: "auto", lg: 0 } : "auto",
-              }}
-            />
-            {paragraphs.map((paragraph, index) => (
-              <Typography
-                key={index}
-                component="p"
-                sx={{
-                  ...bodyTextSx,
-                  mb: 1,
-                  lineHeight: 1.65,
-                }}
-              >
-                {paragraph}
-              </Typography>
-            ))}
-          </Box>
-        </Box>
-      ))}
+      <ProfileCards profiles={leadershipProfiles} />
+    </Box>
+
+    <Box
+      component="section"
+      aria-label="Our Advisors"
+      sx={{
+        ...getLightAtmosphereSx(vAtmosphere),
+        borderTop: `1px solid ${colors.border}`,
+        pt: sectionPy,
+        pb: { xs: 1.5, md: 2 },
+      }}
+    >
+      <AtmosphereGrid variant={vAtmosphere} />
+      <Typography
+        variant="h3"
+        component="h3"
+        sx={{
+          ...sectionTitleSx,
+          position: "relative",
+          my: 0,
+          mb: sectionTitleMb,
+        }}
+      >
+        Our Advisors
+      </Typography>
+
+      <ProfileCards profiles={advisorProfiles} />
     </Box>
 
     <Box
