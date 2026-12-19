@@ -144,7 +144,7 @@ const caseStudies = [
   {
     slug: "realistic-soil-loads-using-dem",
     title: "Realistic Soil Loads Modeling using DEM",
-    shortTitle: "Soil Loads",
+    shortTitle: "Soil Loads using DEM",
     summary:
       "Cosimulation between Simscape™ and ThreeParticle/CAE™ that brings realistic bulk-material loads into system-level models of material-handling machines.",
     keywords: [

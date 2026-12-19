@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Box, useMediaQuery } from "@mui/material";
 import Globe from "react-globe.gl";
-import {
-  SRGBColorSpace,
-  ShaderMaterial,
-  TextureLoader,
-  Vector2,
-} from "three";
+import { ShaderMaterial, TextureLoader, Vector2 } from "three";
 import {
   century,
   declination,
@@ -74,6 +69,8 @@ const dayNightShader = {
       float intensity = dot(normalize(vNormal), normalize(rotatedSunDirection));
       vec4 dayColor = texture2D(dayTexture, vUv);
       vec4 nightColor = texture2D(nightTexture, vUv);
+      // Lift city lights so the night side stays readable on the contact globe.
+      nightColor.rgb = pow(max(nightColor.rgb, vec3(0.0)), vec3(0.72)) * 1.85;
       float blendFactor = smoothstep(-0.1, 0.1, intensity);
       gl_FragColor = mix(nightColor, dayColor, blendFactor);
     }
@@ -97,11 +94,9 @@ const createPinElement = (office, isActive, onSelect) => {
     "background:transparent",
     "padding:0",
     "cursor:pointer",
-    "display:flex",
-    "flex-direction:column",
-    "align-items:center",
-    "gap:4px",
-    "transform:translateY(-8px)",
+    "display:block",
+    "position:relative",
+    "overflow:visible",
     "pointer-events:auto",
   ].join(";");
 
@@ -118,6 +113,20 @@ const createPinElement = (office, isActive, onSelect) => {
     "background:#fff",
   ].join(";");
   flagWrap.innerHTML = flagSvgMarkup[office.flagCode] || "";
+
+  const labelWrap = document.createElement("span");
+  labelWrap.style.cssText = [
+    "position:absolute",
+    "left:50%",
+    "bottom:100%",
+    "transform:translateX(-50%)",
+    "margin-bottom:10px",
+    "display:flex",
+    "flex-direction:column",
+    "align-items:center",
+    "gap:2px",
+    "pointer-events:none",
+  ].join(";");
 
   const label = document.createElement("span");
   label.textContent = office.city;
@@ -141,9 +150,10 @@ const createPinElement = (office, isActive, onSelect) => {
     `opacity:${isActive ? 0.95 : 0.8}`,
   ].join(";");
 
+  labelWrap.appendChild(label);
+  labelWrap.appendChild(timeLabel);
   root.appendChild(flagWrap);
-  root.appendChild(label);
-  root.appendChild(timeLabel);
+  root.appendChild(labelWrap);
   root.addEventListener("click", (event) => {
     event.stopPropagation();
     onSelect(office.id);
@@ -184,8 +194,6 @@ const OfficeGlobe = ({ activeOfficeId, onSelectOffice, now }) => {
     Promise.all([loader.loadAsync(DAY_TEXTURE), loader.loadAsync(NIGHT_TEXTURE)])
       .then(([dayTexture, nightTexture]) => {
         if (cancelled) return;
-        dayTexture.colorSpace = SRGBColorSpace;
-        nightTexture.colorSpace = SRGBColorSpace;
         const [lng, lat] = sunPosAt(Date.now());
         const material = new ShaderMaterial({
           uniforms: {

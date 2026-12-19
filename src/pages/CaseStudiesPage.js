@@ -31,17 +31,23 @@ const CaseStudiesPage = () => (
         m: 0,
         p: 0,
         display: "grid",
-        gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" },
+        gridTemplateColumns: {
+          xs: "1fr",
+          sm: "repeat(2, minmax(0, 1fr))",
+          md: "repeat(3, minmax(0, 1fr))",
+        },
         gap: contentStackGap,
-        maxWidth: 960,
+        maxWidth: 1140,
         mx: "auto",
-        // Dim siblings only while a completed study is hovered.
-        "&:has(.case-study-item:hover) .case-study-item": {
-          opacity: 0.45,
-        },
-        "&:has(.case-study-item:hover) .case-study-item:hover": {
-          opacity: 1,
-        },
+        // Dim siblings only while a completed study is highlighted.
+        "&:has(.case-study-item:hover) .case-study-item, &:has(.case-study-item:focus-within) .case-study-item":
+          {
+            opacity: 0.45,
+          },
+        "&:has(.case-study-item:hover) .case-study-item:hover, &:has(.case-study-item:focus-within) .case-study-item:focus-within":
+          {
+            opacity: 1,
+          },
       }}
     >
       {caseStudies.map((study, index) => (
@@ -53,7 +59,18 @@ const CaseStudiesPage = () => (
             pl: 2,
             borderLeft: `3px solid ${logoAccentCycle[index % logoAccentCycle.length]}`,
             minWidth: 0,
-            transition: "opacity 200ms ease",
+            position: "relative",
+            transition: "opacity 200ms ease, transform 200ms ease",
+            "&:hover, &:focus-within": {
+              transform: "translateY(-4px)",
+              zIndex: 1,
+            },
+            "@media (prefers-reduced-motion: reduce)": {
+              transition: "opacity 200ms ease",
+              "&:hover, &:focus-within": {
+                transform: "none",
+              },
+            },
           }}
         >
           <Box
@@ -63,35 +80,68 @@ const CaseStudiesPage = () => (
               display: "block",
               textDecoration: "none",
               color: "inherit",
-              "&:hover .case-study-title": {
+              "&:hover .case-study-title, &:focus-visible .case-study-title": {
                 borderBottomColor: colors.accentSoft,
                 color: colors.logoWordmark,
               },
-              "&:hover .case-study-thumb": {
+              "&:hover .case-study-thumb, &:focus-visible .case-study-thumb": {
                 transform: "scale(1.04)",
+              },
+              "&:hover .case-study-summary, &:focus-visible .case-study-summary": {
+                opacity: 1,
               },
             }}
           >
             {study.poster ? (
               <Box
-                className="case-study-thumb"
-                component="img"
-                src={study.poster}
-                alt=""
                 sx={{
-                  display: "block",
-                  width: "100%",
-                  aspectRatio: "16 / 9",
-                  objectFit: "cover",
+                  position: "relative",
                   mb: 1.25,
+                  overflow: "hidden",
+                  aspectRatio: "16 / 9",
                   bgcolor: colors.dark,
-                  transformOrigin: "center center",
-                  transition: "transform 220ms ease",
-                  "@media (prefers-reduced-motion: reduce)": {
-                    transition: "none",
-                  },
                 }}
-              />
+              >
+                <Box
+                  className="case-study-thumb"
+                  component="img"
+                  src={study.poster}
+                  alt=""
+                  sx={{
+                    display: "block",
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    transformOrigin: "center center",
+                    transition: "transform 220ms ease",
+                    "@media (prefers-reduced-motion: reduce)": {
+                      transition: "none",
+                    },
+                  }}
+                />
+                <Typography
+                  className="case-study-summary"
+                  sx={{
+                    ...mutedTextSx,
+                    position: "absolute",
+                    inset: 0,
+                    m: 0,
+                    p: 1.5,
+                    display: { xs: "none", md: "flex" },
+                    alignItems: "flex-end",
+                    color: "#fff",
+                    bgcolor: "rgba(11, 18, 32, 0.78)",
+                    opacity: 0,
+                    transition: "opacity 200ms ease",
+                    pointerEvents: "none",
+                    "@media (prefers-reduced-motion: reduce)": {
+                      transition: "none",
+                    },
+                  }}
+                >
+                  {study.summary}
+                </Typography>
+              </Box>
             ) : null}
             <Typography
               className="case-study-title"
@@ -104,39 +154,66 @@ const CaseStudiesPage = () => (
                 color: colors.ink,
               }}
             >
-              {study.title}
+              {study.shortTitle || study.title}
             </Typography>
-            <Typography sx={{ ...mutedTextSx, mt: 0.5 }}>
+            <Typography
+              sx={{
+                ...mutedTextSx,
+                mt: 0.5,
+                display: { xs: "block", md: "none" },
+              }}
+            >
               {study.summary}
             </Typography>
           </Box>
         </Box>
       ))}
+    </Box>
 
-      {upcomingTitles.map((title, index) => (
-        <Box
-          key={typeof title === "string" ? title : index}
-          component="li"
-          sx={{
-            pl: 2,
-            borderLeft: `3px solid ${
-              logoAccentCycle[(caseStudies.length + index) % logoAccentCycle.length]
-            }`,
-            minWidth: 0,
-          }}
-        >
-          <Typography
-            component="h2"
+    <Box sx={{ maxWidth: 1140, mx: "auto", mt: { xs: 3, md: 4 } }}>
+      <Typography component="h2" sx={{ ...contentItemTitleSx, mb: 1.5 }}>
+        Coming soon
+      </Typography>
+      <Box
+        component="ul"
+        sx={{
+          listStyle: "none",
+          m: 0,
+          p: 0,
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "1fr",
+            sm: "repeat(2, minmax(0, 1fr))",
+            md: "repeat(4, minmax(0, 1fr))",
+          },
+          gap: contentStackGap,
+        }}
+      >
+        {upcomingTitles.map((title, index) => (
+          <Box
+            key={typeof title === "string" ? title : index}
+            component="li"
             sx={{
-              ...contentItemTitleSx,
-              mb: 0.35,
+              pl: 2,
+              borderLeft: `3px solid ${
+                logoAccentCycle[(caseStudies.length + index) % logoAccentCycle.length]
+              }`,
+              minWidth: 0,
             }}
           >
-            {title}
-          </Typography>
-          <Typography sx={mutedTextSx}>Details coming soon.</Typography>
-        </Box>
-      ))}
+            <Typography
+              component="h3"
+              sx={{
+                ...contentItemTitleSx,
+                mb: 0.35,
+              }}
+            >
+              {title}
+            </Typography>
+            <Typography sx={mutedTextSx}>Details coming soon.</Typography>
+          </Box>
+        ))}
+      </Box>
     </Box>
   </ContentPageShell>
 );
