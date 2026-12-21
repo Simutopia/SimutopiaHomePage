@@ -122,7 +122,7 @@ const BrandStatement = () => {
           >
             <Box
               component="img"
-              src="/images/simutopiaLogoWithReg.png"
+              src="/images/simutopiaLogoWithRegTransparent.png"
               alt="Simutopia"
               sx={{
                 display: "block",

@@ -264,7 +264,7 @@ const vCopySx = {
 };
 
 const AboutDetail = () => (
-  <Box sx={{ bgcolor: "common.white", color: colors.ink }}>
+  <Box sx={{ bgcolor: colors.pageBackground, color: colors.ink }}>
     <Box
       sx={{
         ...getLightAtmosphereSx(vAtmosphere),

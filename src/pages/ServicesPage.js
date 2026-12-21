@@ -221,7 +221,7 @@ const ContentGroup = ({ title, items, accentColor, reversed = false }) => {
                   },
                 }}
               >
-                {study.title}
+                {study.shortTitle || study.title}
               </Typography>
             ))}
           </Box>

@@ -7,6 +7,8 @@ export const fonts = {
 
 export const colors = {
   white: "#ffffff",
+  /** Shared off-white page background for the public site */
+  pageBackground: "#f6f5f0",
   ink: "#2b2e32",
   body: "#4a4e53",
   muted: "#6a6e73",

@@ -6,7 +6,7 @@ const Footer = () => (
     component="footer"
     id="footer"
     sx={{
-      bgcolor: colors.white,
+      bgcolor: colors.pageBackground,
       color: colors.muted,
       fontFamily: fonts.sans,
       py: { xs: 1.5, md: 1.75 },

@@ -20,7 +20,7 @@ const siteTheme = createTheme({
   palette: {
     mode: "light",
     primary: { main: colors.accentBlue },
-    background: { default: colors.white, paper: colors.white },
+    background: { default: colors.pageBackground, paper: colors.white },
     text: { primary: colors.ink, secondary: colors.muted },
   },
   typography: {

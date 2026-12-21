@@ -8,46 +8,46 @@ import { colors } from "./tokens";
 const presets = {
   /** Green top-left, blue bottom-right — default engineering calm */
   mist: {
-    green: { x: "8%", y: "0%", opacity: 0.07 },
+    green: { x: "8%", y: "0%", opacity: 0.16 },
     blue: { x: "96%", y: "100%", opacity: 0.05 },
     gridOpacity: 0.38,
   },
   /** Flipped corners */
   mistFlip: {
-    green: { x: "94%", y: "0%", opacity: 0.065 },
+    green: { x: "94%", y: "0%", opacity: 0.155 },
     blue: { x: "6%", y: "100%", opacity: 0.055 },
     gridOpacity: 0.34,
   },
   /** Greener / warmer emphasis */
   greenWash: {
-    green: { x: "50%", y: "-10%", opacity: 0.09 },
+    green: { x: "50%", y: "-10%", opacity: 0.17 },
     blue: { x: "100%", y: "80%", opacity: 0.035 },
     gridOpacity: 0.3,
   },
   /** Cooler / blue emphasis */
   blueWash: {
-    green: { x: "0%", y: "70%", opacity: 0.04 },
+    green: { x: "0%", y: "70%", opacity: 0.14 },
     blue: { x: "70%", y: "0%", opacity: 0.08 },
     gridOpacity: 0.36,
   },
   /** Soft dual side wash — good for denser content */
   dual: {
-    green: { x: "0%", y: "40%", opacity: 0.06 },
+    green: { x: "0%", y: "40%", opacity: 0.15 },
     blue: { x: "100%", y: "40%", opacity: 0.06 },
     gridOpacity: 0.32,
   },
   /** Very quiet — leadership / long text */
   quiet: {
-    green: { x: "20%", y: "100%", opacity: 0.045 },
+    green: { x: "20%", y: "100%", opacity: 0.14 },
     blue: { x: "85%", y: "0%", opacity: 0.04 },
     gridOpacity: 0.22,
   },
 };
 
 const buildBackground = ({ green, blue }) => `
-  radial-gradient(ellipse 75% 55% at ${green.x} ${green.y}, rgba(95, 168, 74, ${green.opacity}), transparent 58%),
+  radial-gradient(ellipse 85% 65% at ${green.x} ${green.y}, rgba(95, 168, 74, ${green.opacity}), transparent 68%),
   radial-gradient(ellipse 65% 50% at ${blue.x} ${blue.y}, rgba(46, 111, 150, ${blue.opacity}), transparent 55%),
-  ${colors.white}
+  ${colors.pageBackground}
 `;
 
 export const getLightAtmosphereSx = (variant = "mist") => {

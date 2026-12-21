@@ -17,6 +17,7 @@ const upcomingTitles = [
   <><H2Formula /> Fuel Cell Power System</>,
   <><H2Formula /> Refueling</>,
   "Traffic Flow Simulation",
+  "Predictive Maintenance",
 ];
 
 const CaseStudiesPage = () => (
@@ -172,7 +173,7 @@ const CaseStudiesPage = () => (
 
     <Box sx={{ maxWidth: 1140, mx: "auto", mt: { xs: 3, md: 4 } }}>
       <Typography component="h2" sx={{ ...contentItemTitleSx, mb: 1.5 }}>
-        Coming soon
+        Additional case studies in preparation
       </Typography>
       <Box
         component="ul"
@@ -205,12 +206,10 @@ const CaseStudiesPage = () => (
               component="h3"
               sx={{
                 ...contentItemTitleSx,
-                mb: 0.35,
               }}
             >
               {title}
             </Typography>
-            <Typography sx={mutedTextSx}>Details coming soon.</Typography>
           </Box>
         ))}
       </Box>
