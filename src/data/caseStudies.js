@@ -105,6 +105,68 @@ const caseStudies = [
     cta: "Learn how we can help you design safer, smarter, and more efficient spaces through human flow simulation studies.",
   },
   {
+    slug: "quadruped-motion-control",
+    title: "Quadruped Motion Control",
+    shortTitle: "Quadruped Control",
+    summary:
+      "A multi-body dynamics model of a quadruped robot with full ground-contact dynamics used to size actuators and bearings and develop advanced stabilization and motion control algorithms.",
+    keywords: [
+      "Robotics",
+      "Digital Twin Modeling",
+      "Control Systems Modeling",
+    ],
+    video: "/casestudies/quadruped-motion-control/quadruped-motion-control.mp4",
+    poster: "/images/quadruped-poster.jpg",
+    goals: [
+      "Develop a multi-body dynamics model of the quadruped robot to support mechanical and controls design studies.",
+      "Size actuators and bearings using dynamic joint and reaction loads across target operating profiles.",
+      "Design and validate advanced stabilization and motion control algorithms for dynamic locomotion.",
+    ],
+    approach: [
+      "Developed multi-body kinematics and rigid-body dynamics models of the quadruped robot in Simscape™ Multibody™, incorporating full ground-contact dynamics.",
+      "Simulated target motion profiles to compute actuator joint torques and forces as well as bearing reaction loads across the mechanism.",
+      "Designed a whole-body controller (WBC) capable of commanding standing balance and locomotion trajectories, including crawl and trot gaits.",
+      "Used the closed-loop system dynamics model (robot plant and WBC) as a simulation environment to train a reinforcement learning agent for motion control.",
+      "Developed a hybrid control architecture combining the deterministic WBC with the reinforcement learning agent to achieve highly dynamic gaits.",
+    ],
+    outcomes: [
+      "Sized the actuators and bearings required for the quadruped robot to achieve target motion trajectories prior to hardware build.",
+      "Demonstrated a hybrid control architecture combining whole-body control and reinforcement learning to reliably execute highly dynamic gaits.",
+    ],
+    cta: "Learn how we can help you reduce time to market using digital twins of your machines to perform design analysis and control software development.",
+  },
+  {
+    slug: "h2-refueling",
+    title: "H₂ Refueling Station System Dynamics Model",
+    shortTitle: "H₂ Refueling",
+    summary:
+      "A dynamic simulation model of an H₂ refueling station, used to optimize station capacity, size components, and design supervisory controls.",
+    keywords: [
+      "Digital Twin Modeling",
+      "Control Systems Modeling",
+      "Apps Development",
+      "Hydrogen Industry",
+    ],
+    video: "/casestudies/h2-refueling/h2-refueling.mp4",
+    poster: "/images/h2-refueling-poster.jpg",
+    goals: [
+      "Accurately simulate the H₂ flow from the station into the vehicle tank.",
+      "Control the station valves and dispensing unit to meet the refueling requirements.",
+      "Determine the station capacity and component sizes needed for the target vehicle demand, within the station configuration and operational constraints.",
+    ],
+    approach: [
+      "Built a 1D energy-based model of the refueling process in Simscape™ Fluids.",
+      "Implemented the supervisory control logic in Stateflow®.",
+      "Used Simulink® PLC Coder to generate structured-text (ST) function blocks from the control logic for deployment on a PLC.",
+      "Developed an app using MATLAB® App Designer™ that runs the simulation model to evaluate station capacity and component sizes for a given set of station configuration constraints, station operating constraints, number of vehicles to be filled, initial/final thermodynamic conditions in the vehicle tank, and station ambient temperature.",
+    ],
+    outcomes: [
+      "Delivered a closed-loop simulation platform that simulates different station configurations together with the necessary supervisory control logic, allowing the client to rapidly iterate on design configurations to meet customer needs.",
+      "Delivered an app for station capacity planning and optimization, including component sizing, that is one of the first of its kind in the H₂ refueling industry.",
+    ],
+    cta: "Learn how we can help you mitigate risk in planning and designing large-scale, multi-domain physical systems by performing design optimization studies before you start to build.",
+  },
+  {
     slug: "animatronics-system-design",
     title: "Animatronics System Design",
     shortTitle: "Animatronics",
@@ -142,37 +204,6 @@ const caseStudies = [
     cta: "Learn how we can help accelerate your machine design and controls development efforts using model-based design.",
   },
   {
-    slug: "realistic-soil-loads-using-dem",
-    title: "Realistic Soil Loads Modeling using DEM",
-    shortTitle: "Soil Loads using DEM",
-    summary:
-      "Cosimulation between Simscape™ and ThreeParticle/CAE™ that brings realistic bulk-material loads into system-level models of material-handling machines.",
-    keywords: [
-      "Heavy Equipment",
-      "Digital Twin Modeling",
-      "Control Systems Modeling",
-    ],
-    video: "/casestudies/realistic-soil-loads-using-dem/realistic-soil-loads-using-dem.mp4",
-    poster: "/images/soil-loads-poster.jpg",
-    goals: [
-      "Build a cosimulation framework between Simscape™ and ThreeParticle/CAE™ (DEM) that can pass realistic dynamic bulk-material loads into a system-level machine model.",
-      "Use the framework on an excavator example to incorporate soil–bucket interaction loads for mechanical design analysis and advanced controls design.",
-      "Establish a reusable approach for material-handling equipment where bulk-material contact loads drive machine performance.",
-    ],
-    approach: [
-      "Developed an excavator system dynamics model comprising the mechanical and hydraulic subsystems in Simscape™.",
-      "Developed a cosimulation framework between Simulink® / Simscape™ and ThreeParticle/CAE™ to calculate realistic dynamic soil loads experienced by the machine.",
-      "Coupled DEM-predicted contact loads back into the system-level model so design and controls studies reflect true bulk-material interaction forces.",
-      "Built custom application tooling that combines the two simulation platforms into a practical workflow for engineers.",
-    ],
-    outcomes: [
-      "Enabled accurate calculation of soil loads—often a critical share of the overall dynamic loads on the machine—inside the system-level simulation.",
-      "Delivered a reusable cosimulation framework for incorporating realistic dynamic load interactions between bulk materials and material-handling equipment.",
-      "Demonstrated that combining Simscape™ and ThreeParticle/CAE™ in a custom software workflow makes DEM-informed system design practical for engineering teams.",
-    ],
-    cta: "Learn how we can help you bring realistic bulk-material loads into your system models through cosimulation between multi-domain machine models and DEM.",
-  },
-  {
     slug: "wheel-loader-cvt-design",
     title: "Wheel Loader CVT Design",
     shortTitle: "Wheel Loader CVT",
@@ -206,35 +237,35 @@ const caseStudies = [
     cta: "Learn how we can help you reduce time to market using digital twins of your machines to perform design analysis and control software development.",
   },
   {
-    slug: "quadruped-motion-control",
-    title: "Quadruped Motion Control",
-    shortTitle: "Quadruped Control",
+    slug: "realistic-soil-loads-using-dem",
+    title: "Realistic Soil Loads Modeling using DEM",
+    shortTitle: "Soil Loads using DEM",
     summary:
-      "A multi-body dynamics model of a quadruped robot with full ground-contact dynamics used to size actuators and bearings and develop advanced stabilization and motion control algorithms.",
+      "Cosimulation between Simscape™ and ThreeParticle/CAE™ that brings realistic bulk-material loads into system-level models of material-handling machines.",
     keywords: [
-      "Robotics",
+      "Heavy Equipment",
       "Digital Twin Modeling",
       "Control Systems Modeling",
     ],
-    video: "/casestudies/quadruped-motion-control/quadruped-motion-control.mp4",
-    poster: "/images/quadruped-poster.jpg",
+    video: "/casestudies/realistic-soil-loads-using-dem/realistic-soil-loads-using-dem.mp4",
+    poster: "/images/soil-loads-poster.jpg",
     goals: [
-      "Develop a multi-body dynamics model of the quadruped robot to support mechanical and controls design studies.",
-      "Size actuators and bearings using dynamic joint and reaction loads across target operating profiles.",
-      "Design and validate advanced stabilization and motion control algorithms for dynamic locomotion.",
+      "Build a cosimulation framework between Simscape™ and ThreeParticle/CAE™ (DEM) that can pass realistic dynamic bulk-material loads into a system-level machine model.",
+      "Use the framework on an excavator example to incorporate soil–bucket interaction loads for mechanical design analysis and advanced controls design.",
+      "Establish a reusable approach for material-handling equipment where bulk-material contact loads drive machine performance.",
     ],
     approach: [
-      "Developed multi-body kinematics and rigid-body dynamics models of the quadruped robot in Simscape™ Multibody™, incorporating full ground-contact dynamics.",
-      "Simulated target motion profiles to compute actuator joint torques and forces as well as bearing reaction loads across the mechanism.",
-      "Designed a whole-body controller (WBC) capable of commanding standing balance and locomotion trajectories, including crawl and trot gaits.",
-      "Used the closed-loop system dynamics model (robot plant and WBC) as a simulation environment to train a reinforcement learning agent for motion control.",
-      "Developed a hybrid control architecture combining the deterministic WBC with the reinforcement learning agent to achieve highly dynamic gaits.",
+      "Developed an excavator system dynamics model comprising the mechanical and hydraulic subsystems in Simscape™.",
+      "Developed a cosimulation framework between Simulink® / Simscape™ and ThreeParticle/CAE™ to calculate realistic dynamic soil loads experienced by the machine.",
+      "Coupled DEM-predicted contact loads back into the system-level model so design and controls studies reflect true bulk-material interaction forces.",
+      "Built custom application tooling that combines the two simulation platforms into a practical workflow for engineers.",
     ],
     outcomes: [
-      "Sized the actuators and bearings required for the quadruped robot to achieve target motion trajectories prior to hardware build.",
-      "Demonstrated a hybrid control architecture combining whole-body control and reinforcement learning to reliably execute highly dynamic gaits.",
+      "Enabled accurate calculation of soil loads—often a critical share of the overall dynamic loads on the machine—inside the system-level simulation.",
+      "Delivered a reusable cosimulation framework for incorporating realistic dynamic load interactions between bulk materials and material-handling equipment.",
+      "Demonstrated that combining Simscape™ and ThreeParticle/CAE™ in a custom software workflow makes DEM-informed system design practical for engineering teams.",
     ],
-    cta: "Learn how we can help you reduce time to market using digital twins of your machines to perform design analysis and control software development.",
+    cta: "Learn how we can help you bring realistic bulk-material loads into your system models through cosimulation between multi-domain machine models and DEM.",
   },
   {
     slug: "forklift-stability-analysis",
@@ -298,37 +329,6 @@ const caseStudies = [
       "The virtual sensor performed well in vehicle simulation, with prediction quality depending on the sensor update rate.",
     ],
     cta: "Learn how we can help you build machine digital twins that size components, explore duty cycles, and train ML virtual sensors for advanced operator assistance.",
-  },
-  {
-    slug: "h2-refueling",
-    title: "H₂ Refueling Station System Dynamics Model",
-    shortTitle: "H₂ Refueling",
-    summary:
-      "A dynamic simulation model of an H₂ refueling station, used to optimize station capacity, size components, and design supervisory controls.",
-    keywords: [
-      "Digital Twin Modeling",
-      "Control Systems Modeling",
-      "Apps Development",
-      "Hydrogen Industry",
-    ],
-    video: "/casestudies/h2-refueling/h2-refueling.mp4",
-    poster: "/images/h2-refueling-poster.jpg",
-    goals: [
-      "Accurately simulate the H₂ flow from the station into the vehicle tank.",
-      "Control the station valves and dispensing unit to meet the refueling requirements.",
-      "Determine the station capacity and component sizes needed for the target vehicle demand, within the station configuration and operational constraints.",
-    ],
-    approach: [
-      "Built a 1D energy-based model of the refueling process in Simscape™ Fluids.",
-      "Implemented the supervisory control logic in Stateflow®.",
-      "Used Simulink® PLC Coder to generate structured-text (ST) function blocks from the control logic for deployment on a PLC.",
-      "Developed an app using MATLAB® App Designer™ that runs the simulation model to evaluate station capacity and component sizes for a given set of station configuration constraints, station operating constraints, number of vehicles to be filled, initial/final thermodynamic conditions in the vehicle tank, and station ambient temperature.",
-    ],
-    outcomes: [
-      "Delivered a closed-loop simulation platform that simulates different station configurations together with the necessary supervisory control logic, allowing the client to rapidly iterate on design configurations to meet customer needs.",
-      "Delivered an app for station capacity planning and optimization, including component sizing, that is one of the first of its kind in the H₂ refueling industry.",
-    ],
-    cta: "Learn how we can help you mitigate risk in planning and designing large-scale, multi-domain physical systems by performing design optimization studies before you start to build.",
   },
 ];
 
