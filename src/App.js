@@ -12,6 +12,8 @@ import CaseStudiesPage from "./pages/CaseStudiesPage";
 import CaseStudyDetailPage from "./pages/CaseStudyDetailPage";
 import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
+import CareersPage from "./pages/CareersPage";
+import CareerPositionPage from "./pages/CareerPositionPage";
 import RbacApp from "./rbac/RbacApp";
 import { colors, fonts } from "./theme/tokens";
 import "./global.css";
@@ -57,6 +59,12 @@ function App() {
               element={<Navigate to="/services#industries" replace />}
             />
             <Route path="about" element={<AboutPage />} />
+            <Route path="careers" element={<CareersPage />} />
+            <Route path="careers/:slug" element={<CareerPositionPage />} />
+            <Route
+              path="careers/:slug/apply"
+              element={<Navigate to="/careers" replace />}
+            />
             <Route path="contact" element={<ContactPage />} />
           </Route>
           <Route path="/workspace/*" element={<RbacApp />} />

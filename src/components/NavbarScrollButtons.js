@@ -19,10 +19,9 @@ const whatWeDoLinks = [
   ["Case Studies", "/case-studies"],
 ];
 
-const primaryLinks = [
-  ["Home", "/"],
+const whoWeAreLinks = [
   ["Who We Are", "/about"],
-  ["Contact Us", "/contact"],
+  ["Careers", "/careers"],
 ];
 
 const navButtonSx = (active) => ({
@@ -60,6 +59,7 @@ const navButtonSx = (active) => ({
 const NavbarScrollButtons = () => {
   const [menuAnchor, setMenuAnchor] = useState(null);
   const [whatWeDoAnchor, setWhatWeDoAnchor] = useState(null);
+  const [whoWeAreAnchor, setWhoWeAreAnchor] = useState(null);
   const isMobile = useMediaQuery("(max-width: 991.98px)");
   const { pathname } = useLocation();
 
@@ -67,9 +67,11 @@ const NavbarScrollButtons = () => {
     to === "/" ? pathname === "/" : pathname.startsWith(to);
 
   const whatWeDoActive = whatWeDoLinks.some(([, to]) => isActive(to));
+  const whoWeAreActive = whoWeAreLinks.some(([, to]) => isActive(to));
 
   const closeMobileMenu = () => setMenuAnchor(null);
   const closeWhatWeDo = () => setWhatWeDoAnchor(null);
+  const closeWhoWeAre = () => setWhoWeAreAnchor(null);
 
   if (isMobile) {
     return (
@@ -120,19 +122,36 @@ const NavbarScrollButtons = () => {
               {label}
             </MenuItem>
           ))}
-          {primaryLinks
-            .filter(([, to]) => to !== "/")
-            .map(([label, to]) => (
-              <MenuItem
-                key={to}
-                component={RouterLink}
-                to={to}
-                selected={isActive(to)}
-                onClick={closeMobileMenu}
-              >
-                {label}
-              </MenuItem>
-            ))}
+          <ListSubheader
+            sx={{
+              bgcolor: "transparent",
+              lineHeight: 2,
+              fontWeight: 700,
+              color: colors.soft,
+            }}
+          >
+            Who We Are
+          </ListSubheader>
+          {whoWeAreLinks.map(([label, to]) => (
+            <MenuItem
+              key={to}
+              component={RouterLink}
+              to={to}
+              selected={isActive(to)}
+              onClick={closeMobileMenu}
+              sx={{ pl: 4 }}
+            >
+              {label}
+            </MenuItem>
+          ))}
+          <MenuItem
+            component={RouterLink}
+            to="/contact"
+            selected={isActive("/contact")}
+            onClick={closeMobileMenu}
+          >
+            Contact Us
+          </MenuItem>
         </Menu>
       </>
     );
@@ -189,19 +208,48 @@ const NavbarScrollButtons = () => {
         ))}
       </Menu>
 
-      {primaryLinks
-        .filter(([, to]) => to !== "/")
-        .map(([label, to]) => (
-          <Button
+      <Button
+        aria-haspopup="menu"
+        aria-expanded={Boolean(whoWeAreAnchor) ? "true" : undefined}
+        aria-controls={whoWeAreAnchor ? "who-we-are-menu" : undefined}
+        onClick={(event) => setWhoWeAreAnchor(event.currentTarget)}
+        endIcon={
+          <KeyboardArrowDownRoundedIcon sx={{ fontSize: "1.1rem !important" }} />
+        }
+        sx={navButtonSx(whoWeAreActive)}
+      >
+        Who We Are
+      </Button>
+      <Menu
+        id="who-we-are-menu"
+        anchorEl={whoWeAreAnchor}
+        open={Boolean(whoWeAreAnchor)}
+        onClose={closeWhoWeAre}
+        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+        transformOrigin={{ vertical: "top", horizontal: "left" }}
+        MenuListProps={{ "aria-label": "Who we are" }}
+      >
+        {whoWeAreLinks.map(([label, to]) => (
+          <MenuItem
             key={to}
             component={RouterLink}
             to={to}
-            aria-current={isActive(to) ? "page" : undefined}
-            sx={navButtonSx(isActive(to))}
+            selected={to === "/about" ? pathname === "/about" : isActive(to)}
+            onClick={closeWhoWeAre}
           >
             {label}
-          </Button>
+          </MenuItem>
         ))}
+      </Menu>
+
+      <Button
+        component={RouterLink}
+        to="/contact"
+        aria-current={isActive("/contact") ? "page" : undefined}
+        sx={navButtonSx(isActive("/contact"))}
+      >
+        Contact Us
+      </Button>
     </Stack>
   );
 };

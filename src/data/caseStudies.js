@@ -299,6 +299,37 @@ const caseStudies = [
     ],
     cta: "Learn how we can help you build machine digital twins that size components, explore duty cycles, and train ML virtual sensors for advanced operator assistance.",
   },
+  {
+    slug: "h2-refueling",
+    title: "H₂ Refueling Station System Dynamics Model",
+    shortTitle: "H₂ Refueling",
+    summary:
+      "A dynamic simulation model of an H₂ refueling station, used to optimize station capacity, size components, and design supervisory controls.",
+    keywords: [
+      "Digital Twin Modeling",
+      "Control Systems Modeling",
+      "Apps Development",
+      "Hydrogen Industry",
+    ],
+    video: "/casestudies/h2-refueling/h2-refueling.mp4",
+    poster: "/images/h2-refueling-poster.jpg",
+    goals: [
+      "Accurately simulate the H₂ flow from the station into the vehicle tank.",
+      "Control the station valves and dispensing unit to meet the refueling requirements.",
+      "Determine the station capacity and component sizes needed for the target vehicle demand, within the station configuration and operational constraints.",
+    ],
+    approach: [
+      "Built a 1D energy-based model of the refueling process in Simscape™ Fluids.",
+      "Implemented the supervisory control logic in Stateflow®.",
+      "Used Simulink® PLC Coder to generate structured-text (ST) function blocks from the control logic for deployment on a PLC.",
+      "Developed an app using MATLAB® App Designer™ that runs the simulation model to evaluate station capacity and component sizes for a given set of station configuration constraints, station operating constraints, number of vehicles to be filled, initial/final thermodynamic conditions in the vehicle tank, and station ambient temperature.",
+    ],
+    outcomes: [
+      "Delivered a closed-loop simulation platform that simulates different station configurations together with the necessary supervisory control logic, allowing the client to rapidly iterate on design configurations to meet customer needs.",
+      "Delivered an app for station capacity planning and optimization, including component sizing, that is one of the first of its kind in the H₂ refueling industry.",
+    ],
+    cta: "Learn how we can help you mitigate risk in planning and designing large-scale, multi-domain physical systems by performing design optimization studies before you start to build.",
+  },
 ];
 
 export const getCaseStudyBySlug = (slug) =>

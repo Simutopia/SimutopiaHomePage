@@ -78,7 +78,10 @@ const slides = [
   {
     title: "Hydrogen",
     subtitle: "Electrolyzers, fuel cells, and refueling station models",
-    image: "/images/simutopia-engineering-background.png",
+    image: "/images/h2-refueling-poster.jpg",
+    video: "/casestudies/h2-refueling/h2-refueling.mp4",
+    caseStudyPath: "/case-studies/h2-refueling",
+    caseStudyLabel: "H₂ Refueling Station System Dynamics Model",
   },
 ];
 

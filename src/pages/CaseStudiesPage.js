@@ -15,7 +15,6 @@ import {
 const upcomingTitles = [
   "Battery System Modeling",
   <><H2Formula /> Fuel Cell Power System</>,
-  <><H2Formula /> Refueling</>,
   "Traffic Flow Simulation",
   "Predictive Maintenance",
 ];
