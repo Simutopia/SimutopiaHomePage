@@ -12,6 +12,7 @@ import {
   bodyTextSx,
   colors,
   contentItemTitleSx,
+  fonts,
   sectionIntroMb,
   sectionIntroSx,
   sectionPy,
@@ -24,27 +25,27 @@ const benefits = [
   {
     icon: Search,
     title: "Find risks early",
-    text: "Identify system level risks early in design",
+    text: "Identify system-level issues before they become costly rework.",
   },
   {
     icon: CompareArrows,
     title: "Trace requirements",
-    text: "Increase traceability of the design requirements",
+    text: "Maintain clear traceability across your design requirements from concept to validation.",
   },
   {
     icon: KeyboardDoubleArrowDown,
     title: "Reduce prototypes",
-    text: "Minimize physical prototyping and field testing",
+    text: "Minimize physical prototyping, iterations, and field testing.",
   },
   {
     icon: Groups,
     title: "Collaborate better",
-    text: "Give teams a shared system view across disciplines",
+    text: "Give teams a shared, cross-disciplinary view of the entire system.",
   },
   {
     icon: Speed,
-    title: "Maximize runtime",
-    text: "Predict maintenance needs and maximize product runtime",
+    title: "Maximize uptime",
+    text: "Predict maintenance needs and extend operational availability.",
   },
 ];
 
@@ -64,12 +65,9 @@ const WhySim = () => {
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
+        setVisible(entry.isIntersecting);
       },
-      { threshold: 0.22 }
+      { threshold: 0.12 }
     );
 
     observer.observe(node);
@@ -96,9 +94,10 @@ const WhySim = () => {
             mb: sectionIntroMb,
             opacity: visible ? 1 : 0,
             transform: visible ? "translateY(0)" : "translateY(28px)",
-            transition: prefersReducedMotion
-              ? "none"
-              : "opacity 700ms ease, transform 700ms ease",
+            transition:
+              prefersReducedMotion || !visible
+                ? "none"
+                : "opacity 700ms ease, transform 700ms ease",
           }}
         >
           <Typography
@@ -114,32 +113,37 @@ const WhySim = () => {
           <Typography
             sx={{
               ...sectionIntroSx,
-              maxWidth: 560,
+              maxWidth: 640,
             }}
           >
-            We simulate to{" "}
+            Understand the{" "}
             <Box component="span" sx={{ fontWeight: 700, color: colors.ink }}>
-              understand the dynamic behavior
+              dynamic behavior
             </Box>{" "}
-            of the system.
+            of your system before you build.
           </Typography>
         </Box>
 
         <Typography
+          component="h3"
           sx={{
-            ...sectionIntroSx,
+            fontFamily: fonts.sans,
+            fontSize: { xs: "1.2rem", md: "1.35rem" },
+            fontWeight: 500,
+            color: colors.ink,
             textAlign: "center",
-            maxWidth: 520,
+            maxWidth: 620,
             mx: "auto",
             mb: { xs: 2.5, md: 3 },
             opacity: visible ? 1 : 0,
             transform: visible ? "translateY(0)" : "translateY(16px)",
-            transition: prefersReducedMotion
-              ? "none"
-              : "opacity 650ms ease 120ms, transform 650ms ease 120ms",
+            transition:
+              prefersReducedMotion || !visible
+                ? "none"
+                : "opacity 650ms ease 120ms, transform 650ms ease 120ms",
           }}
         >
-          Simulations enable us…
+          How Simulation Benefits You
         </Typography>
 
         <Box
@@ -166,9 +170,10 @@ const WhySim = () => {
               background: `linear-gradient(90deg, transparent, ${colors.accentMuted}, transparent)`,
               transform: visible ? "scaleX(1)" : "scaleX(0.2)",
               transformOrigin: "center",
-              transition: prefersReducedMotion
-                ? "none"
-                : "transform 900ms ease 200ms",
+              transition:
+                prefersReducedMotion || !visible
+                  ? "none"
+                  : "transform 900ms ease 200ms",
               zIndex: 0,
             }}
           />
@@ -184,9 +189,10 @@ const WhySim = () => {
                 px: { md: 1.5 },
                 opacity: visible ? 1 : 0,
                 transform: visible ? "translateY(0)" : "translateY(28px)",
-                transition: prefersReducedMotion
-                  ? "none"
-                  : `opacity 650ms ease ${180 + index * 120}ms, transform 650ms ease ${180 + index * 120}ms`,
+                transition:
+                  prefersReducedMotion || !visible
+                    ? "none"
+                    : `opacity 650ms ease ${180 + index * 120}ms, transform 650ms ease ${180 + index * 120}ms`,
               }}
             >
               <Box
@@ -230,7 +236,7 @@ const WhySim = () => {
                 </Box>
                 <Box sx={{ flex: 1, width: "100%" }}>
                   <Typography
-                    component="h3"
+                    component="h4"
                     sx={{
                       ...contentItemTitleSx,
                       fontWeight: 700,

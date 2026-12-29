@@ -1,13 +1,11 @@
 import { Box, Container, Link, Typography } from "@mui/material";
 import ContentPageShell from "./ContentPageShell";
-import VDiagram from "./VDiagram";
 import CoreValuesSection from "./CoreValuesSection";
 import { AtmosphereGrid, getLightAtmosphereSx } from "../theme/atmosphere";
 import {
   bodyTextSx,
   colors,
   eyebrowSx,
-  fonts,
   profileNameSx,
   sectionIntroMb,
   sectionIntroSx,
@@ -17,15 +15,15 @@ import {
   valueTitleSx,
 } from "../theme/tokens";
 
-const vAtmosphere = "mistFlip";
+const sectionAtmosphere = "mistFlip";
 const leadershipAtmosphere = "quiet";
 
 const yearsSince = (year) => new Date().getFullYear() - year;
 
 const StriveStatement = ({ emphasizeColor = colors.ink }) => (
   <>
-    We strive to achieve this goal by providing tools and services for modeling, simulation and
-    analysis, leveraging our core-strength: our passion and experience in{" "}
+    We achieve this by delivering specialized tools and engineering services, grounded in our deep
+    expertise and passion for{" "}
     <Box
       component="strong"
       sx={{
@@ -38,13 +36,6 @@ const StriveStatement = ({ emphasizeColor = colors.ink }) => (
     .
   </>
 );
-
-const vFrameworkPoints = [
-  "Find system-level problems early",
-  "Keep every design requirement visible through delivery",
-  "Predict behavior in models so fewer prototypes are needed",
-  "Align disciplines around one shared system view",
-];
 
 const leadershipProfiles = [
   {
@@ -249,118 +240,14 @@ const MissionGoal = () => (
           lineHeight: 1.35,
         }}
       >
-        Accelerate the pace of our clients’ efforts to successfully create innovative products
-        and services.
+        Empowering clients to deliver products with speed, clarity, and confidence.
       </Typography>
     </Box>
   </Box>
 );
 
-const vCopyMaxWidth = 860;
-const vCopySx = {
-  ...bodyTextSx,
-  fontSize: { xs: "1rem", md: "1.02rem" },
-  lineHeight: 1.65,
-};
-
 const AboutDetail = () => (
   <Box sx={{ bgcolor: colors.pageBackground, color: colors.ink }}>
-    <Box
-      sx={{
-        ...getLightAtmosphereSx(vAtmosphere),
-        py: sectionPy,
-        borderTop: `1px solid ${colors.border}`,
-      }}
-    >
-      <AtmosphereGrid variant={vAtmosphere} />
-      <Container maxWidth="lg" sx={{ position: "relative" }}>
-        <Box
-          sx={{
-            fontFamily: fonts.sans,
-            color: colors.ink,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-          }}
-        >
-          <Box sx={{ width: "100%", maxWidth: 920, mb: { xs: 2.25, md: 3 } }}>
-            <VDiagram />
-          </Box>
-
-          <Typography
-            sx={{
-              ...vCopySx,
-              mb: { xs: 2, md: 2.25 },
-              textAlign: "left",
-              width: "100%",
-              maxWidth: vCopyMaxWidth,
-              px: { xs: 1, md: 0 },
-            }}
-          >
-            At Simutopia<sup>®</sup>, we believe model-based design with the “V” product development
-            framework is how complex systems get designed and delivered on budget and on time.
-          </Typography>
-
-          <Box
-            sx={{
-              width: "100%",
-              maxWidth: vCopyMaxWidth,
-              mb: { xs: 2, md: 2.25 },
-              px: { xs: 1, md: 0 },
-              textAlign: "left",
-            }}
-          >
-            <Typography
-              sx={{
-                ...vCopySx,
-                fontWeight: 700,
-                mb: 0.75,
-                textAlign: "left",
-                color: colors.ink,
-              }}
-            >
-              The V framework enables us to:
-            </Typography>
-            <Box
-              component="ul"
-              sx={{
-                m: 0,
-                pl: 2.75,
-                textAlign: "left",
-              }}
-            >
-              {vFrameworkPoints.map((point) => (
-                <Typography
-                  key={point}
-                  component="li"
-                  sx={{
-                    ...vCopySx,
-                    mb: 0.55,
-                    pl: 0.25,
-                  }}
-                >
-                  {point}
-                </Typography>
-              ))}
-            </Box>
-          </Box>
-
-          <Typography
-            sx={{
-              ...vCopySx,
-              textAlign: "left",
-              width: "100%",
-              maxWidth: vCopyMaxWidth,
-              px: { xs: 1, md: 0 },
-            }}
-          >
-            We architect system models for both legs of the V — and stay with clients through every
-            step.
-          </Typography>
-        </Box>
-      </Container>
-    </Box>
-
     <CoreValuesSection />
 
     <Box
@@ -394,13 +281,13 @@ const AboutDetail = () => (
       component="section"
       aria-label="Our Advisors"
       sx={{
-        ...getLightAtmosphereSx(vAtmosphere),
+        ...getLightAtmosphereSx(sectionAtmosphere),
         borderTop: `1px solid ${colors.border}`,
         pt: sectionPy,
         pb: { xs: 1.5, md: 2 },
       }}
     >
-      <AtmosphereGrid variant={vAtmosphere} />
+      <AtmosphereGrid variant={sectionAtmosphere} />
       <Typography
         variant="h3"
         component="h3"
@@ -421,12 +308,12 @@ const AboutDetail = () => (
       component="section"
       aria-label="Our Team"
       sx={{
-        ...getLightAtmosphereSx(vAtmosphere),
+        ...getLightAtmosphereSx(sectionAtmosphere),
         borderTop: `1px solid ${colors.border}`,
         py: sectionPy,
       }}
     >
-      <AtmosphereGrid variant={vAtmosphere} />
+      <AtmosphereGrid variant={sectionAtmosphere} />
       <Container maxWidth="md" sx={{ position: "relative" }}>
         <Typography
           variant="h3"

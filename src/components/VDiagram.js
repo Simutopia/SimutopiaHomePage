@@ -10,24 +10,31 @@ const pct = (xPct, yPct) => ({
   y: (yPct / 100) * IMG_H,
 });
 
+/** Shared linear speed (SVG units/sec) so shorter unit-test arches iterate faster than system-level arches. */
+const ITERATION_SPEED = 180;
+
 /**
  * Motion paths traced from the colored verification arches on the source diagram.
+ * `length` is the measured SVG path length used to derive constant-speed round-trip durations.
  */
 const iterationLinks = [
   {
     id: "functional-system",
     color: "#70AD47",
     d: "M 460 128 C 556 93, 652 72, 748 72 S 940 93, 1044 134",
+    length: 599.16,
   },
   {
     id: "highlevel-integration",
     color: "#E6A800",
     d: "M 590 263 C 646 239, 702 228, 758 225 S 870 241, 926 262",
+    length: 346.44,
   },
   {
     id: "detailed-unit",
     color: "#C00000",
     d: "M 700 392 C 724 387, 740 383, 756 381 S 788 387, 804 394",
+    length: 107.45,
   },
 ];
 
@@ -57,7 +64,7 @@ const TRAVEL_MS = 7800;
 const GAP_MS = 500;
 const BLUE = "#2E75B6";
 
-const MovingDot = ({ pathId, color, reduceMotion }) => {
+const MovingDot = ({ pathId, color, dur, reduceMotion }) => {
   if (reduceMotion) {
     return (
       <circle r={12} fill={color} opacity="0.95">
@@ -71,7 +78,7 @@ const MovingDot = ({ pathId, color, reduceMotion }) => {
   return (
     <circle r={12} fill={color} stroke="#ffffff" strokeWidth="2.5" opacity="0.98">
       <animateMotion
-        dur="2.8s"
+        dur={dur}
         repeatCount="indefinite"
         keyPoints="0;1;0"
         keyTimes="0;0.5;1"
@@ -131,10 +138,6 @@ const VDiagram = () => {
         width: "100%",
         maxWidth: 980,
         mx: "auto",
-        p: { xs: 1, md: 1.5 },
-        bgcolor: "common.white",
-        border: "1px solid #d0d3d6",
-        borderRadius: 2,
       }}
     >
       <Box
@@ -142,7 +145,6 @@ const VDiagram = () => {
           position: "relative",
           width: "100%",
           lineHeight: 0,
-          borderRadius: 1,
           overflow: "hidden",
         }}
       >
@@ -154,6 +156,7 @@ const VDiagram = () => {
             width: "100%",
             height: "auto",
             display: "block",
+            mixBlendMode: "multiply",
           }}
         />
 
@@ -190,6 +193,7 @@ const VDiagram = () => {
               key={link.id}
               pathId={link.id}
               color={link.color}
+              dur={`${((2 * link.length) / ITERATION_SPEED).toFixed(2)}s`}
               reduceMotion={prefersReducedMotion}
             />
           ))}
