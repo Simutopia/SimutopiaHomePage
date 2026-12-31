@@ -1,6 +1,7 @@
 import { Box, Container, Link, Typography } from "@mui/material";
 import ContentPageShell from "./ContentPageShell";
 import CoreValuesSection from "./CoreValuesSection";
+import { revealOnMountSx, slideOutOnMountSx } from "../hooks/useRevealOnView";
 import { AtmosphereGrid, getLightAtmosphereSx } from "../theme/atmosphere";
 import {
   bodyTextSx,
@@ -190,6 +191,7 @@ const MissionGoal = () => (
         pr: { xs: 1, md: 2 },
         py: { xs: 1, md: 1.25 },
         borderLeft: `3px solid ${colors.accentSoft}`,
+        ...slideOutOnMountSx("left"),
       }}
     >
       <Typography
@@ -220,6 +222,7 @@ const MissionGoal = () => (
         pr: { xs: 1, md: 2 },
         py: { xs: 1, md: 1.25 },
         borderLeft: `3px solid ${colors.accentBlueSoft}`,
+        ...slideOutOnMountSx("right"),
       }}
     >
       <Typography
@@ -391,6 +394,7 @@ const AboutUs = () => (
           ...sectionIntroSx,
           maxWidth: 720,
           color: colors.body,
+          ...revealOnMountSx(500),
         }}
       >
         <StriveStatement />

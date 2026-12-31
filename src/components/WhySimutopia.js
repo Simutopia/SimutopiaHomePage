@@ -32,7 +32,7 @@ const differentiators = [
   {
     icon: Construction,
     title: "Tool-agnostic expertise",
-    text: "Fluent across simulation platforms, we understand their strengths and trade-offs and work with the tools that best fit your workflow.",
+    text: "Fluent with multiple simulation platforms, we understand their strengths and trade-offs and work with the tools that best fit your workflow.",
   },
   {
     icon: Public,
