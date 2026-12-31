@@ -167,6 +167,41 @@ const caseStudies = [
     cta: "Learn how we can help you mitigate risk in planning and designing large-scale, multi-domain physical systems by performing design optimization studies before you start to build.",
   },
   {
+    slug: "h2-fuel-cell-power-system",
+    title: "H₂ Fuel Cell Power System",
+    shortTitle: "H₂ Fuel Cell",
+    summary:
+      "Models of a PEM fuel cell power system and a fuel cell–battery vehicle powertrain, used to size components and to test and validate client-supplied energy management and control software in MIL and HIL.",
+    keywords: [
+      "Digital Twin Modeling",
+      "Control Systems Modeling",
+      "Real-Time Simulation & Testing",
+      "Apps Development",
+      "Hydrogen Industry",
+    ],
+    poster: "/images/h2-fuel-cell-poster.jpg",
+    goals: [
+      "Build a 0D (steady-state) vehicle dynamics model for powertrain component sizing and selection.",
+      "Create a 1D system-level vehicle dynamics model to perform design studies and validate an energy management control strategy that splits power between the battery and the fuel cell.",
+      "Develop a 1D system-level dynamic model of a proton exchange membrane (PEM) fuel cell power system (FCPS), including the stack and balance-of-plant (BoP), to perform design studies and validate control software using MIL and HIL workflows.",
+    ],
+    approach: [
+      "Developed a MATLAB® App Designer™ app with a fast 0D (steady-state) vehicle dynamics model. Users could specify vehicle parameters and performance requirements and select a standard drive cycle. The app reported the energy and power consumed by each component so sizes could be iterated to meet those requirements.",
+      "Built a 1D energy-based vehicle dynamics model in Simscape™, with adjustable plant-model fidelity to support real-time simulation on a HIL bench.",
+      "Built a PEM FCPS model, including stack and BoP modules, in Simscape™ Fluids.",
+      "Developed a stack simulator app that runs the Simscape stack model for specified operating conditions and reports stack voltage and other metrics, so stack parameters can be tuned to match experimental I-V polarization curves.",
+      "Integrated the FCPS and battery subsystems into the 1D vehicle dynamics model and set up a closed-loop model-in-the-loop (MIL) simulation to test and validate the client-supplied power-split energy management control strategy.",
+      "Deployed the FCPS plant model on a Beckhoff PLC and ran it in real time to test and validate the client-supplied control software on a hardware-in-the-loop (HIL) bench.",
+    ],
+    outcomes: [
+      "Delivered a fast-running steady-state vehicle powertrain calculator app for preliminary component sizing.",
+      "The client uses the stack simulator app to tune stack parameters and build more representative digital twins. The client reported closer matches to test-based I-V curves and cut tuning time to less than half of what it took previously.",
+      "Validated the client-supplied power-split energy management strategy in closed-loop MIL simulation of the integrated vehicle, battery, and FCPS model.",
+      "The client uses the HIL bench for driver-in-the-loop simulations that demonstrate the virtual FCPS to potential customers.",
+    ],
+    cta: "Learn how we can help you size fuel cell powertrains, validate energy management controls, and test control software with real-time simulation before you build.",
+  },
+  {
     slug: "animatronics-system-design",
     title: "Animatronics System Design",
     shortTitle: "Animatronics",

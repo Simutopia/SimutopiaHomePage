@@ -1,7 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router-dom";
 import ContentPageShell from "../components/ContentPageShell";
-import H2Formula from "../components/H2Formula";
 import caseStudies from "../data/caseStudies";
 import {
   contentItemTitleSx,
@@ -14,7 +13,6 @@ import {
 /** Listing titles for studies not yet fully authored */
 const upcomingTitles = [
   "Battery System Modeling",
-  <><H2Formula /> Fuel Cell Power System</>,
   "Traffic Flow Simulation",
   "Predictive Maintenance",
 ];
@@ -184,7 +182,7 @@ const CaseStudiesPage = () => (
           gridTemplateColumns: {
             xs: "1fr",
             sm: "repeat(2, minmax(0, 1fr))",
-            md: "repeat(4, minmax(0, 1fr))",
+            md: "repeat(3, minmax(0, 1fr))",
           },
           gap: contentStackGap,
         }}

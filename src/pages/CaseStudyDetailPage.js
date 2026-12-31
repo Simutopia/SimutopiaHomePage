@@ -126,7 +126,7 @@ const CaseStudyDetailPage = () => {
                 display: "block",
                 width: "100%",
                 maxHeight: { xs: 320, md: 480 },
-                objectFit: "cover",
+                objectFit: "contain",
                 borderRadius: 1.5,
                 bgcolor: colors.dark,
               }}
